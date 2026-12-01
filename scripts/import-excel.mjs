@@ -7,7 +7,7 @@
  * Flujo completo:
  *   1. node scripts/scrape-vercatalogo.mjs   -> llena/actualiza el Excel
  *   2. Vos editas el Excel: precio_venta, categoria, destacado, disponible,
- *      publicar, lo que quieras.
+ *      publicar, es_nuevo, lo que quieras.
  *   3. node scripts/import-excel.mjs          -> lee el Excel y crea/actualiza
  *      los productos del sitio en src/content/products/
  *
@@ -168,6 +168,7 @@ async function main() {
       featured: toBool(row.destacado, false),
       weeklyDeal: toBool(row.promo_semanal, false),
       inStock: toBool(row.disponible, true),
+      isNew: toBool(row.es_nuevo, false),
       imageAlt: nombre,
     };
     if (imagen) product.image = imagen;

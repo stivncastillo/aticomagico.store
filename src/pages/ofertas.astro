@@ -1,7 +1,7 @@
 ---
 import { getCollection } from "astro:content";
 import Layout from "@/layouts/Layout.astro";
-import ProductCard from "@/components/ProductCard.astro";
+import ProductCard from "@/components/ProductCard";
 import { siteConfig } from "@/lib/config";
 import { getDiscountPercent } from "@/lib/product";
 
@@ -41,6 +41,7 @@ const ofertas = allProducts
         <div class="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-6 lg:grid-cols-4">
           {ofertas.map((product) => (
             <ProductCard
+              client:visible
               slug={product.id}
               name={product.data.name}
               price={product.data.price}
@@ -50,6 +51,7 @@ const ofertas = allProducts
               category={product.data.category}
               inStock={product.data.inStock}
               weeklyDeal={product.data.weeklyDeal}
+              isNew={product.data.isNew}
             />
           ))}
         </div>

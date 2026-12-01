@@ -8,6 +8,7 @@
   "featured": false,
   "weeklyDeal": false,
   "inStock": true,
+  "isNew": false,
   "imageAlt": "Patillera Waer Buda 1924",
   "image": "https://firebasestorage.googleapis.com/v0/b/mi-catalogo-1f031.appspot.com/o/variedades_tv_cali-m280pweioi8-97yazmgjs3e.png?alt=media&token=53739f84-15e4-468f-9ab5-76ed75f5ad77"
 }

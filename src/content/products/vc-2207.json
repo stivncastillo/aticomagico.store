@@ -8,6 +8,7 @@
   "featured": false,
   "weeklyDeal": false,
   "inStock": true,
+  "isNew": false,
   "imageAlt": "Sanduchera Sokany 08112",
   "image": "https://vercatalogo101.nyc3.digitaloceanspaces.com/images/variedadestvcali/199e99a61c8-variedadestvcali-cbo8zyoimp-6b7dx41fhxh.png"
 }

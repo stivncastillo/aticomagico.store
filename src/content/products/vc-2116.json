@@ -8,6 +8,7 @@
   "featured": false,
   "weeklyDeal": false,
   "inStock": true,
+  "isNew": false,
   "imageAlt": "Libro Caja Fuerte Grande",
   "image": "https://vercatalogo101.nyc3.digitaloceanspaces.com/images/variedadestvcali/19ac7c3284c-variedadestvcali-gssay75pg1f-27y9tgjxl1fj.png",
   "images": [

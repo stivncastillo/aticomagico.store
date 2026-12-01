@@ -8,6 +8,7 @@
   "featured": false,
   "weeklyDeal": false,
   "inStock": true,
+  "isNew": false,
   "imageAlt": "Joyero Viajero",
   "image": "https://vercatalogo101.nyc3.digitaloceanspaces.com/images/variedadestvcali/19f6617a4b1-variedadestvcali-vu2i10z1i4m-hyz31obe25.png",
   "images": [

@@ -8,6 +8,7 @@
   "featured": false,
   "weeklyDeal": false,
   "inStock": true,
+  "isNew": false,
   "imageAlt": "Máquina Para Pizza",
   "image": "https://vercatalogo101.nyc3.digitaloceanspaces.com/images/variedadestvcali/1982f5ec451-variedadestvcali-dprqfakv59u-new5dx2tnve.png",
   "images": [

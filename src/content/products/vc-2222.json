@@ -8,6 +8,7 @@
   "featured": false,
   "weeklyDeal": false,
   "inStock": true,
+  "isNew": false,
   "imageAlt": "Mini Taladro",
   "image": "https://vercatalogo101.nyc3.digitaloceanspaces.com/images/variedadestvcali/19a31e78768-variedadestvcali-4l6fa8up1mi-vn8ewb4pzb.png",
   "images": [

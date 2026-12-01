@@ -2,7 +2,7 @@
 import { getCollection, render } from "astro:content";
 import { ArrowLeft } from "@lucide/astro";
 import Layout from "@/layouts/Layout.astro";
-import ProductCard from "@/components/ProductCard.astro";
+import ProductCard from "@/components/ProductCard";
 import { siteConfig } from "@/lib/config";
 import AddToCartButton from "@/components/cart/AddToCartButton";
 import ProductGallery from "@/components/ProductGallery";
@@ -48,7 +48,16 @@ const discount = getDiscountPercent(data.price, data.salePrice ?? null);
       />
 
       <div>
-        <p class="text-xs font-medium uppercase tracking-wide text-brand-600">{data.category}</p>
+        <div class="flex items-center gap-2">
+          <p class="text-xs font-medium uppercase tracking-wide text-brand-600">{data.category}</p>
+          {
+            data.isNew && (
+              <span class="rounded-full bg-emerald-600 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">
+                Nuevo
+              </span>
+            )
+          }
+        </div>
         <h1 class="mt-2 text-3xl font-extrabold text-ink-900 sm:text-4xl">{data.name}</h1>
 
         <div class="mt-4 flex flex-wrap gap-3 items-center">
@@ -58,7 +67,7 @@ const discount = getDiscountPercent(data.price, data.salePrice ?? null);
               <>
                 <span class="text-lg text-ink-700 line-through">{formatter.format(data.price)}</span>
                 {/* Misma etiqueta roja que en las fichas del catalogo (ver
-                    ProductCard.astro), pegada al precio: es donde mas se
+                    ProductCard.tsx), pegada al precio: es donde mas se
                     nota, segun la guia de Nielsen Norman sobre como
                     comunicar descuentos. */}
                 <span class="rounded-full bg-red-600 px-2.5 py-1 text-sm font-bold text-white">
@@ -104,6 +113,7 @@ const discount = getDiscountPercent(data.price, data.salePrice ?? null);
           <div class="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-6 lg:grid-cols-4">
             {related.map((p) => (
               <ProductCard
+                client:visible
                 slug={p.id}
                 name={p.data.name}
                 price={p.data.price}
@@ -113,6 +123,7 @@ const discount = getDiscountPercent(data.price, data.salePrice ?? null);
                 category={p.data.category}
                 inStock={p.data.inStock}
                 weeklyDeal={p.data.weeklyDeal}
+                isNew={p.data.isNew}
               />
             ))}
           </div>

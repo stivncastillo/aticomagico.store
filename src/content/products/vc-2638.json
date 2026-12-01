@@ -8,6 +8,7 @@
   "featured": true,
   "weeklyDeal": true,
   "inStock": true,
+  "isNew": false,
   "imageAlt": "Kit De Carretera",
   "image": "https://vercatalogo101.nyc3.digitaloceanspaces.com/images/variedadestvcali/19dcfb4f3e1-variedadestvcali-fkw3m0i0l9u-1697oj9nqa9.png",
   "images": [

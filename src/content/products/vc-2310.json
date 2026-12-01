@@ -8,6 +8,7 @@
   "featured": false,
   "weeklyDeal": false,
   "inStock": true,
+  "isNew": false,
   "imageAlt": "Combo Plancha 3 En 1",
   "image": "https://firebasestorage.googleapis.com/v0/b/mi-catalogo-1f031.appspot.com/o/variedades_tv_cali-zb1o3g8om8-zfu9o1vr7mc.png?alt=media&token=e43f2a68-9afa-4e15-b54c-20ad7bc9e839"
 }

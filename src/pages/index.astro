@@ -3,7 +3,7 @@ import { getCollection } from "astro:content";
 import Layout from "@/layouts/Layout.astro";
 import Hero from "@/components/Hero.astro";
 import HowToBuy from "@/components/HowToBuy.astro";
-import ProductCard from "@/components/ProductCard.astro";
+import ProductCard from "@/components/ProductCard";
 import { siteConfig } from "@/lib/config";
 import { pickRandom } from "@/lib/product";
 
@@ -27,6 +27,7 @@ const weeklyProducts = allProducts.filter((p) => p.data.weeklyDeal).slice(0, 8);
       {
         weeklyProducts.map((product) => (
           <ProductCard
+            client:visible
             slug={product.id}
             name={product.data.name}
             price={product.data.price}
@@ -36,6 +37,7 @@ const weeklyProducts = allProducts.filter((p) => p.data.weeklyDeal).slice(0, 8);
             category={product.data.category}
             inStock={product.data.inStock}
             weeklyDeal={product.data.weeklyDeal}
+            isNew={product.data.isNew}
           />
         ))
       }
@@ -54,6 +56,7 @@ const weeklyProducts = allProducts.filter((p) => p.data.weeklyDeal).slice(0, 8);
       {
         featured.map((product) => (
           <ProductCard
+            client:visible
             slug={product.id}
             name={product.data.name}
             price={product.data.price}
@@ -63,6 +66,7 @@ const weeklyProducts = allProducts.filter((p) => p.data.weeklyDeal).slice(0, 8);
             category={product.data.category}
             inStock={product.data.inStock}
             weeklyDeal={product.data.weeklyDeal}
+            isNew={product.data.isNew}
           />
         ))
       }

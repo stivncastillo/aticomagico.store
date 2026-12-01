@@ -8,6 +8,7 @@
   "featured": false,
   "weeklyDeal": true,
   "inStock": true,
+  "isNew": false,
   "imageAlt": "Organizador Utencilios",
   "image": "https://vercatalogo101.nyc3.digitaloceanspaces.com/images/variedadestvcali/1a1c164c792-variedadestvcali-ht9l21oswt-oicdb7dq19n.webp",
   "images": [

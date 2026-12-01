@@ -8,6 +8,7 @@
   "featured": false,
   "weeklyDeal": false,
   "inStock": true,
+  "isNew": false,
   "imageAlt": "Maquina Para Barba Hw-t8",
   "image": "https://firebasestorage.googleapis.com/v0/b/mi-catalogo-1f031.appspot.com/o/variedades_tv_cali-p3arh42sl5-x6ygsmwzohc.png?alt=media&token=8ccd321c-af0a-46e1-84fe-a3cc344417d5"
 }

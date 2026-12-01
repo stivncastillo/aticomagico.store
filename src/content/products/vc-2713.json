@@ -8,6 +8,7 @@
   "featured": true,
   "weeklyDeal": true,
   "inStock": true,
+  "isNew": false,
   "imageAlt": "Zapatero Doble Luxury",
   "image": "https://vercatalogo101.nyc3.digitaloceanspaces.com/images/variedadestvcali/1a1553ff1f1-variedadestvcali-bvxzimidgf-o52z9bbptap.png",
   "images": [

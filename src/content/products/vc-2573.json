@@ -8,6 +8,7 @@
   "featured": false,
   "weeklyDeal": false,
   "inStock": true,
+  "isNew": false,
   "imageAlt": "Cafetera Kpi-6",
   "image": "https://vercatalogo101.nyc3.digitaloceanspaces.com/images/variedadestvcali/19c8809a662-variedadestvcali-gyl340i0q4a-nm0ukboqfu8.png",
   "images": [

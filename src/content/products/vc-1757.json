@@ -8,6 +8,7 @@
   "featured": false,
   "weeklyDeal": false,
   "inStock": true,
+  "isNew": false,
   "imageAlt": "Rizadora Colores",
   "image": "https://vercatalogo101.nyc3.digitaloceanspaces.com/images/variedadestvcali/193889d021e-variedadestvcali-6hu0v8e41q4-fcqd1eg1i2j.png",
   "images": [

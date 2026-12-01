@@ -8,6 +8,7 @@
   "featured": false,
   "weeklyDeal": false,
   "inStock": true,
+  "isNew": false,
   "imageAlt": "Organizador Viajero",
   "image": "https://vercatalogo101.nyc3.digitaloceanspaces.com/images/variedadestvcali/1989f5d7e8a-variedadestvcali-qxhktprwhek-8dnjmacmbn6.png",
   "images": [

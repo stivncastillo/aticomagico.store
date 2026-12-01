@@ -8,6 +8,7 @@
   "featured": true,
   "weeklyDeal": true,
   "inStock": true,
+  "isNew": false,
   "imageAlt": "Caneca Basura Con Sensor",
   "image": "https://vercatalogo101.nyc3.digitaloceanspaces.com/images/variedadestvcali/19c8808c77d-variedadestvcali-802j8v991vp-ixvjf9ss0nd.png"
 }

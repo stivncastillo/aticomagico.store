@@ -8,6 +8,7 @@
   "featured": false,
   "weeklyDeal": false,
   "inStock": true,
+  "isNew": false,
   "imageAlt": "Maleta Morral 809",
   "image": "https://vercatalogo101.nyc3.digitaloceanspaces.com/images/variedadestvcali/19738dd0e84-variedadestvcali-imq74bphy3-l4qslfqlmas.png",
   "images": [

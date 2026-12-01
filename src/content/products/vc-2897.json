@@ -1,0 +1,19 @@
+{
+  "name": "Hervidor De Huevos Gallina",
+  "price": 35000,
+  "salePrice": null,
+  "discountPercentage": null,
+  "category": "Cocina",
+  "description": "Prepara huevos de manera práctica y sencilla con este divertido diseño de gallinita. Ideal para facilitar tus preparaciones en la cocina.\n🐣 Capacidad para hasta 7 huevos.\n⚡ Potencia de 350 W.\n🔌 Voltaje: 110 V.\n🔥 Frecuencia: 50-60 Hz.\n🛡️ Sistema de apagado cuando se queda sin agua.\n💛 Diseño compacto y llamativo en forma de gallina.",
+  "featured": false,
+  "weeklyDeal": false,
+  "inStock": true,
+  "isNew": true,
+  "imageAlt": "Hervidor De Huevos Gallina",
+  "image": "https://vercatalogo101.nyc3.digitaloceanspaces.com/images/variedadestvcali/1a2099611a1-variedadestvcali-qohb93aatx-qbzcs6w4tel.webp",
+  "images": [
+    "https://vercatalogo101.nyc3.digitaloceanspaces.com/images/variedadestvcali/1a2099611a1-variedadestvcali-qohb93aatx-qbzcs6w4tel.webp",
+    "https://vercatalogo101.nyc3.digitaloceanspaces.com/images/variedadestvcali/1a209961284-variedadestvcali-qohb93aatx-teflxy1chvb.webp",
+    "https://vercatalogo101.nyc3.digitaloceanspaces.com/images/variedadestvcali/1a209961299-variedadestvcali-qohb93aatx-44vjvw5d28a.webp"
+  ]
+}

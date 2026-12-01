@@ -8,6 +8,7 @@
   "featured": true,
   "weeklyDeal": false,
   "inStock": true,
+  "isNew": false,
   "imageAlt": "Dispensador De Comida Inteligente",
   "image": "https://vercatalogo101.nyc3.digitaloceanspaces.com/images/variedadestvcali/19bf0787686-variedadestvcali-tsfa7kc97i-wsi6gcll3k.png",
   "images": [

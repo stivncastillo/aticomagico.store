@@ -6,17 +6,22 @@ import { siteConfig } from "@/lib/config";
 
 const allProducts = await getCollection("products");
 
-const products = allProducts.map((p) => ({
-  slug: p.id,
-  name: p.data.name,
-  price: p.data.price,
-  salePrice: p.data.salePrice,
-  image: p.data.image,
-  imageAlt: p.data.imageAlt,
-  category: p.data.category,
-  inStock: p.data.inStock,
-  weeklyDeal: p.data.weeklyDeal
-}));
+const products = allProducts
+  .map((p) => ({
+    slug: p.id,
+    name: p.data.name,
+    price: p.data.price,
+    salePrice: p.data.salePrice,
+    image: p.data.image,
+    imageAlt: p.data.imageAlt,
+    category: p.data.category,
+    inStock: p.data.inStock,
+    weeklyDeal: p.data.weeklyDeal,
+    isNew: p.data.isNew,
+  }))
+  // Los productos nuevos aparecen primero (orden estable: dentro de cada
+  // grupo - nuevos y no nuevos - se respeta el orden que ya traian).
+  .sort((a, b) => Number(b.isNew) - Number(a.isNew));
 ---
 
 <Layout title="Catálogo" description={`Todos los productos disponibles de ${siteConfig.name}.`}>
@@ -25,7 +30,7 @@ const products = allProducts.map((p) => ({
     <p class="mt-2 text-ink-700">Explora todo lo que tenemos para armar tu paquetote.</p>
 
     <div class="mt-8">
-      <ProductFilter client:load products={products} locale={siteConfig.locale} currency={siteConfig.currency} />
+      <ProductFilter client:load products={products} />
     </div>
   </section>
 </Layout>

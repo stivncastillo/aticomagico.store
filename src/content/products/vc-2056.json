@@ -8,6 +8,7 @@
   "featured": false,
   "weeklyDeal": true,
   "inStock": true,
+  "isNew": false,
   "imageAlt": "Organizador De Libros",
   "image": "https://vercatalogo101.nyc3.digitaloceanspaces.com/images/variedadestvcali/19877c2b122-variedadestvcali-m65x10kpa6m-esxbretbbii.png",
   "images": [

@@ -8,6 +8,7 @@
   "featured": false,
   "weeklyDeal": false,
   "inStock": true,
+  "isNew": false,
   "imageAlt": "Limpiador De Oidos",
   "image": "https://vercatalogo101.nyc3.digitaloceanspaces.com/images/variedadestvcali/19cbefedb83-variedadestvcali-qg5sy4ji3zo-ptpvatibsz.png",
   "images": [

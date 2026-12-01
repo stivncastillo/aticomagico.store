@@ -241,6 +241,7 @@ const COLUMNS = [
   "publicar",
   "en_proveedor",
   "promo_semanal",
+  "es_nuevo",
 ];
 
 function readExistingRows() {
@@ -291,6 +292,9 @@ function mergeRow(scraped, existingRow) {
     promo_semanal: existingRow?.promo_semanal === "" || existingRow?.promo_semanal === undefined
       ? false
       : !!existingRow.promo_semanal,
+    es_nuevo: existingRow?.es_nuevo === "" || existingRow?.es_nuevo === undefined
+      ? false
+      : !!existingRow.es_nuevo,
   };
   return row;
 }
@@ -318,6 +322,7 @@ function writeExcel(rows) {
     { wch: 10 }, // publicar
     { wch: 10 }, // en_proveedor
     { wch: 10 }, // promo_semanal
+    { wch: 10 }, // es_nuevo
   ];
 
   const workbook = XLSX.utils.book_new();

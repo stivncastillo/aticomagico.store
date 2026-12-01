@@ -21,6 +21,11 @@ const products = defineCollection({
     featured: z.boolean().default(false),
     inStock: z.boolean().default(true),
     weeklyDeal: z.boolean().default(true),
+    // Producto nuevo: muestra la etiqueta "Nuevo" y lo sube al principio
+    // del catalogo. Se marca con la columna "es_nuevo" del Excel (ver
+    // scripts/import-excel.mjs) - acordate de desmarcarlo cuando el
+    // producto deje de ser una novedad.
+    isNew: z.boolean().default(false),
   }),
 });
 

@@ -8,6 +8,7 @@
   "featured": false,
   "weeklyDeal": false,
   "inStock": true,
+  "isNew": false,
   "imageAlt": "Tabla Base De Deporte",
   "image": "https://vercatalogo101.nyc3.digitaloceanspaces.com/images/variedadestvcali/19388809bba-variedadestvcali-kgyl710wp7k-wsd0qtjyllb.png",
   "images": [

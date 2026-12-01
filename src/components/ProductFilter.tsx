@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import AddToCartButton from "@/components/cart/AddToCartButton";
-import { getDiscountPercent } from "@/lib/product";
+import ProductCard from "@/components/ProductCard";
 
 export interface ProductItem {
   slug: string;
@@ -12,25 +11,16 @@ export interface ProductItem {
   inStock: boolean;
   salePrice?: number | null;
   weeklyDeal: boolean;
+  isNew?: boolean;
 }
 
 interface Props {
   products: ProductItem[];
-  locale: string;
-  currency: string;
 }
 
 const PAGE_SIZE = 24;
 
-function formatPrice(value: number, locale: string, currency: string) {
-  return new Intl.NumberFormat(locale, {
-    style: "currency",
-    currency,
-    maximumFractionDigits: 0,
-  }).format(value);
-}
-
-export default function ProductFilter({ products, locale, currency }: Props) {
+export default function ProductFilter({ products }: Props) {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<string>("Todos");
   const [page, setPage] = useState(1);
@@ -38,7 +28,7 @@ export default function ProductFilter({ products, locale, currency }: Props) {
 
   const categories = useMemo(() => {
     const unique = Array.from(new Set(products.map((p) => p.category)));
-    return ["Todos", "Descuentos", ...unique];
+    return ["Todos", "Nuevos", "Descuentos", ...unique];
   }, [products]);
 
   const filtered = useMemo(() => {
@@ -47,7 +37,11 @@ export default function ProductFilter({ products, locale, currency }: Props) {
     return products.filter((p) => {
       const matchesCategory =
         category === "Todos" ||
-        (category === "Descuentos" ? p.salePrice : p.category === category);
+        (category === "Nuevos"
+          ? p.isNew
+          : category === "Descuentos"
+            ? p.salePrice
+            : p.category === category);
 
       const matchesQuery = p.name.toLowerCase().includes(q);
 
@@ -118,87 +112,9 @@ export default function ProductFilter({ products, locale, currency }: Props) {
           </p>
 
           <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-6 lg:grid-cols-4">
-            {paginated.map((product) => {
-              const hasDiscount = !!product.salePrice;
-              const discount = getDiscountPercent(
-                product.price,
-                product.salePrice ?? null,
-              );
-
-              return (
-                <article
-                  key={product.slug}
-                  className="relative flex flex-col overflow-hidden rounded-2xl border border-black/5 bg-white shadow-sm transition hover:shadow-md"
-                >
-                  {/* Misma etiqueta roja que ProductCard.astro (ver ese
-                      archivo para la justificacion del color/forma) -
-                      aqui duplicada porque el catalogo renderiza sus
-                      fichas con su propia tarjeta en React, no con
-                      ProductCard.astro. */}
-                  {hasDiscount && (
-                    <span className="absolute left-3 top-3 z-10 rounded-full bg-red-600 px-2.5 py-1 text-xs font-bold text-white shadow-sm">
-                      -{discount}%
-                    </span>
-                  )}
-                  <a
-                    href={`/producto/${product.slug}`}
-                    className="relative block aspect-square overflow-hidden bg-black/5"
-                  >
-                    <img
-                      src={product.image}
-                      alt={product.imageAlt || product.name}
-                      loading="lazy"
-                      className="h-full w-full object-cover"
-                    />
-                    {!product.inStock && (
-                      <span className="absolute right-3 top-3 rounded-full bg-ink-900/90 px-3 py-1 text-xs font-semibold text-white">
-                        Agotado
-                      </span>
-                    )}
-                  </a>
-                  <div className="flex flex-1 flex-col gap-1.5 p-3 sm:p-4 justify-between">
-                    <div>
-                      <p className="text-[11px] font-medium uppercase tracking-wide text-brand-600">
-                        {product.category}
-                      </p>
-                      <a
-                        href={`/producto/${product.slug}`}
-                        className="text-sm font-semibold text-ink-900 hover:text-brand-600 sm:text-base"
-                      >
-                        {product.name}
-                      </a>
-                      <div className="mt-1 flex items-baseline gap-2">
-                        <span className="font-bold text-ink-900">
-                          {formatPrice(
-                            product.salePrice ?? product.price,
-                            locale,
-                            currency,
-                          )}
-                        </span>
-                        {product.salePrice && (
-                          <span className="text-xs text-ink-700 line-through">
-                            {formatPrice(product.price, locale, currency)}
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                    <div className="mt-2 flex items-center gap-2">
-                      <AddToCartButton
-                        product={{
-                          slug: product.slug,
-                          name: product.name,
-                          price: product.price,
-                          image: product.image,
-                          inStock: product.inStock,
-                          salePrice: product.salePrice,
-                        }}
-                        variant="block"
-                      />
-                    </div>
-                  </div>
-                </article>
-              );
-            })}
+            {paginated.map((product) => (
+              <ProductCard key={product.slug} {...product} />
+            ))}
           </div>
 
           {totalPages > 1 && (

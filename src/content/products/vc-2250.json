@@ -8,6 +8,7 @@
   "featured": false,
   "weeklyDeal": false,
   "inStock": true,
+  "isNew": false,
   "imageAlt": "Juego ¡basta! Grande",
   "image": "https://vercatalogo101.nyc3.digitaloceanspaces.com/images/variedadestvcali/19a73b27b0b-variedadestvcali-z8em2to6at-kkbeo2gduq.png",
   "images": [
