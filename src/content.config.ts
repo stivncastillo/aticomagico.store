@@ -1,4 +1,4 @@
-import { defineCollection, z } from "astro:content";
+import { defineCollection, reference, z } from "astro:content";
 import { glob } from "astro/loaders";
 
 const products = defineCollection({
@@ -29,4 +29,39 @@ const products = defineCollection({
   }),
 });
 
-export const collections = { products };
+/**
+ * Combos armados a mano por Stiven (no vienen del Excel del proveedor -
+ * ver el doc de estrategia de combos/temporadas para el proceso real:
+ * calculadora de margen en Sheets, regla de ~10% max de descuento sobre
+ * la suma de precios sueltos, etc). Cada combo referencia productos que
+ * YA existen en el catalogo por su slug (`reference("products")`) - si
+ * algun dia ese producto se despublica o el slug esta mal escrito, el
+ * build falla con un error claro en vez de mostrar un combo roto en el
+ * sitio.
+ */
+const combos = defineCollection({
+  loader: glob({ pattern: "**/*.json", base: "./src/content/combos" }),
+  schema: z.object({
+    name: z.string(),
+    // Precio final del combo, el que ya paso por la calculadora de
+    // margen - no se recalcula en el sitio, se muestra tal cual.
+    price: z.number().positive(),
+    items: z
+      .array(
+        z.object({
+          product: reference("products"),
+          qty: z.number().int().positive().default(1),
+        })
+      )
+      .min(2),
+    freeShipping: z.boolean().default(false),
+    // Vigencia opcional (ej: un combo solo para diciembre). Si se omite
+    // alguna, no hay limite en ese extremo - ver isComboActive() en
+    // src/lib/combo.ts, incluye una nota importante sobre que esto se
+    // evalua solo en el momento del build (el sitio es estatico).
+    startDate: z.coerce.date().optional(),
+    endDate: z.coerce.date().optional(),
+  }),
+});
+
+export const collections = { products, combos };

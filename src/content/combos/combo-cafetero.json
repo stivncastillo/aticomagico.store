@@ -1,0 +1,12 @@
+{
+  "name": "El Paquetote Cafetero",
+  "price": 98000,
+  "freeShipping": false,
+  "items": [
+    { "product": "vc-2352" },
+    { "product": "vc-2836" },
+    { "product": "vc-2573" }
+  ],
+  "startDate": "2026-12-01",
+  "endDate": "2026-12-31"
+}

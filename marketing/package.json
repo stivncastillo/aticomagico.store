@@ -5,8 +5,9 @@
   "type": "module",
   "description": "Genera los carruseles de Instagram de El Paquetote a partir del catálogo de Astro",
   "scripts": {
-    "semana": "node generar.mjs --modo semana",
-    "nuevos": "node generar.mjs --modo nuevos",
+    "publicacion": "node generar.mjs",
+    "semana": "node generar.mjs semana",
+    "nuevos": "node generar.mjs nuevos",
     "generar": "node generar.mjs",
     "marketplace": "node marketplace.mjs"
   },

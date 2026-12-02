@@ -1,8 +1,8 @@
 {
   "name": "Licuadora Portatil Sokany 01023",
   "price": 108000,
-  "salePrice": null,
-  "discountPercentage": null,
+  "salePrice": 89000,
+  "discountPercentage": 18,
   "category": "Cocina",
   "description": "Licuadora portátil de 6 cuchillas, 500ml, mezcladora de frutas, función de reversa, alimentación USB",
   "featured": false,

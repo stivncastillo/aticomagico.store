@@ -12,22 +12,29 @@ cd marketing
 npm install
 ```
 
-## Uso
+## Uso — Instagram
+
+Cada carrusel es un archivo JSON en `publicaciones/` (ej:
+`publicaciones/amigo-secreto-30k.json`) con toda su configuración: productos o
+filtros, título, subtítulo, límite, etc. Las claves están explicadas en
+[`publicaciones/README.md`](publicaciones/README.md).
 
 ```bash
-npm run semana    # productos con weeklyDeal: true  (columna promo_semanal del Excel)
-npm run nuevos    # productos con isNew: true       (columna es_nuevo del Excel)
-
-# productos puntuales, en el orden que quieras:
-node generar.mjs --productos vc-2638,vc-2340
-
-# sin la imagen de portada:
-node generar.mjs --modo semana --sin-portada
+npm run publicacion                         # lista las publicaciones que hay
+npm run publicacion amigo-secreto-30k       # genera esa publicación
+npm run publicacion amigo-secreto-30k -- --listar   # solo muestra qué productos entran
+npm run semana                              # atajo de: npm run publicacion semana
+npm run nuevos                              # atajo de: npm run publicacion nuevos
 ```
 
-Las imágenes quedan en `salida/<fecha>-<modo>/`, ya numeradas en el orden
-del carrusel (`00-portada.png`, `01-...`, `02-...`). Solo es subirlas a
-Instagram en ese orden.
+Para una nueva, copia `publicaciones/ejemplo.json` con otro nombre y cámbialo.
+Las imágenes quedan en `salida/<fecha>-<nombre>/`, numeradas en el orden del
+carrusel (`00-portada.png`, `01-...`). La carpeta se limpia en cada corrida.
+
+Para pruebas rápidas sin crear archivo, las mismas opciones existen por
+consola y le ganan al JSON (ver el encabezado de `generar.mjs`), por ejemplo:
+`npm run publicacion semana -- --limite 3` o
+`npm run generar -- --categoria cocina --filtro oferta --titulo "Cocina|en oferta"`.
 
 ## Facebook Marketplace
 
@@ -65,14 +72,10 @@ al pie de la portada y en una píldora pequeña en las demás fotos.
 | Nombre, categoría     | `name`, `category` del producto                       |
 | Precio / tachado      | `salePrice` (si es menor que `price`) y `price`       |
 | Foto                  | `image` (se descarga y se guarda en `.cache/`)        |
-| Título del post       | `isNew` → "¡Producto nuevo!", con oferta → "¡Oferta de la semana!", si no → "¡Top de la semana!" |
+| Título del post       | `tituloPost` del JSON, o si no: `isNew` → "¡Producto nuevo!", con oferta → "¡Oferta de la semana!", si no → "¡Top de la semana!" |
 | WhatsApp              | `PUBLIC_WHATSAPP_NUMBER` de `../.env`                 |
-| Dominio, textos de portada, títulos | `config.json`                           |
+| Dominio, títulos automáticos de los posts, texto de Marketplace | `config.json` |
 
-- Solo entran productos con `inStock` distinto de `false`.
-- En modo semana/nuevos se ordenan por mayor descuento primero.
-- Instagram admite 20 imágenes por carrusel: si hay más, se usan las primeras
-  19 + portada (`maxPosts` en `config.json`).
 - Si la foto ya tiene fondo blanco se deja limpia; si tiene fondo propio, los
   lados se rellenan con la misma foto desenfocada.
 
@@ -81,6 +84,7 @@ al pie de la portada y en una píldora pequeña en las demás fotos.
 - `generar.mjs` — el generador de Instagram (plantillas con Satori → PNG con resvg).
 - `marketplace.mjs` — el generador de Facebook Marketplace.
 - `extras/<id>/` — fotos adicionales por producto para Marketplace.
-- `config.json` — textos editables (portadas, títulos, dominio).
+- `config.json` — dominio, títulos automáticos de los posts y texto de pedidos de Marketplace.
+- `publicaciones/` — un JSON por carrusel de Instagram.
 - `assets/logo1.png` (posts), `assets/mascota.png` (portada) — logo para los posts y mascota para la portada.
 - `fonts/` — Archivo Black y Poppins (licencia OFL), incluidas para que se vea igual en cualquier máquina.

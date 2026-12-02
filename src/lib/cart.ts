@@ -7,6 +7,12 @@ export interface CartItem {
   price: number;
   image: string;
   qty: number;
+  // Si este item es un combo armado (ver src/content/combos), los
+  // nombres de lo que incluye - se muestra como sub-lista en el panel
+  // del carrito y en el mensaje de WhatsApp, para que quede claro que no
+  // es un producto suelto y para que se sepa que empacar sin tener que
+  // recordarlo de memoria.
+  includes?: string[];
 }
 
 /** Datos del cliente que se piden antes de mandar el pedido por WhatsApp. */
@@ -149,9 +155,11 @@ export function buildCartWhatsAppLink(
   customer?: CustomerInfo,
   phone: string = getActiveSellerWhatsApp()
 ) {
-  const lines = items.map(
-    (item, i) => `${i + 1}. ${item.name} x${item.qty} - ${formatPrice(item.price * item.qty)}`
-  );
+  const lines = items.flatMap((item, i) => {
+    const line = `${i + 1}. ${item.name} x${item.qty} - ${formatPrice(item.price * item.qty)}`;
+    if (!item.includes || item.includes.length === 0) return [line];
+    return [line, `   Incluye: ${item.includes.join(", ")}`];
+  });
   const total = getCartTotal(items);
   const messageParts = [
     `Hola! Quiero hacer este pedido de ${siteConfig.name}:`,

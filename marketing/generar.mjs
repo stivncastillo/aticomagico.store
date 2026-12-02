@@ -1,13 +1,21 @@
-// Genera los carruseles de Instagram de El Paquetote (1080x1350) leyendo
+// Genera carruseles de Instagram de El Paquetote (1080x1350) leyendo
 // directamente el catálogo de Astro (../src/content/products/*.json).
 //
-// Uso:
-//   npm run semana                      → productos con weeklyDeal: true
-//   npm run nuevos                      → productos con isNew: true
-//   node generar.mjs --productos vc-2340,vc-2638   → productos puntuales (en ese orden)
-//   node generar.mjs --modo semana --sin-portada
+// La forma normal de usarlo: una publicación = un archivo JSON en publicaciones/
+//   npm run publicacion amigo-secreto      → usa publicaciones/amigo-secreto.json
+//   npm run publicacion                    → lista las publicaciones que hay
+//   npm run publicacion amigo-secreto -- --listar   → muestra qué productos entran, sin generar
 //
-// Salida: salida/<fecha>-<modo>/00-portada.png, 01-<slug>.png, ...
+// Claves del JSON (todas opcionales; ver publicaciones/README.md):
+//   productos, categoria, filtro, buscar, precioMin, precioMax, incluirAgotados,
+//   orden, limite, titulo, subtitulo, sinPortada, tituloPost, carpeta
+//
+// Para pruebas rápidas, las mismas opciones existen por consola y le ganan al JSON:
+//   --ids a,b  --categoria a,b  --filtro semana|nuevo|oferta|destacado  --buscar texto
+//   --precio-min N  --precio-max N  --incluir-agotados  --orden descuento|precio|-precio|nombre|aleatorio
+//   --limite N  --titulo "A|B"  --subtitulo "..."  --sin-portada  --titulo-post "A|B"  --nombre carpeta  --listar
+//
+// Salida: salida/<fecha>-<publicación>/00-portada.png, 01-<slug>.png, ...  (la carpeta se limpia en cada corrida)
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
@@ -19,23 +27,113 @@ import sharp from "sharp";
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
 const RAIZ = path.resolve(AQUI, "..");
 const PRODUCTOS_DIR = path.join(RAIZ, "src/content/products");
+const PUBLICACIONES_DIR = path.join(AQUI, "publicaciones");
 const CACHE_DIR = path.join(AQUI, ".cache");
 const config = JSON.parse(fs.readFileSync(path.join(AQUI, "config.json"), "utf8"));
 
 // ---------- argumentos ----------
-const args = process.argv.slice(2);
-const arg = (nombre) => {
-  const i = args.indexOf(`--${nombre}`);
-  return i >= 0 ? args[i + 1] : undefined;
+const FLAGS = new Set(["sin-portada", "listar", "incluir-agotados"]);
+function parsearArgs(argv) {
+  const out = { _: [] };
+  for (let i = 0; i < argv.length; i++) {
+    const t = argv[i];
+    if (!t.startsWith("--")) { out._.push(t); continue; }
+    let [k, v] = t.slice(2).split(/=(.*)/s);
+    if (FLAGS.has(k)) { out[k] = true; continue; }
+    if (v === undefined) v = argv[++i];
+    if (v === undefined || v.startsWith("--")) {
+      console.error(`Falta el valor de --${k}`);
+      process.exit(1);
+    }
+    out[k] = v;
+  }
+  return out;
+}
+const cli = parsearArgs(process.argv.slice(2));
+const lista = (v) => {
+  if (v === undefined || v === null || v === "") return undefined;
+  const arr = Array.isArray(v) ? v : String(v).split(",");
+  return arr.map((x) => String(x).trim()).filter(Boolean);
 };
-const modo = arg("modo") || "semana";
-const slugsPedidos = arg("productos")?.split(",").map((s) => s.trim()).filter(Boolean);
-const conPortada = !args.includes("--sin-portada");
-const modoCfg = config.modos[modo];
-if (!modoCfg) {
-  console.error(`Modo "${modo}" no existe. Opciones: ${Object.keys(config.modos).join(", ")}`);
+const lineas = (t) => String(t).replace(/\\n/g, "\n").replace(/\s*\|\s*/g, "\n");
+
+// ---------- publicaciones ----------
+const CLAVES = ["productos", "ids", "categoria", "filtro", "buscar", "precioMin", "precioMax", "incluirAgotados",
+  "orden", "limite", "titulo", "subtitulo", "portada", "sinPortada", "tituloPost", "carpeta"];
+
+function archivosPublicaciones() {
+  if (!fs.existsSync(PUBLICACIONES_DIR)) return [];
+  return fs.readdirSync(PUBLICACIONES_DIR).filter((f) => f.endsWith(".json")).sort();
+}
+
+function cargarPublicacion(nombre) {
+  const base = nombre.replace(/\.json$/, "");
+  const archivo = path.join(PUBLICACIONES_DIR, `${base}.json`);
+  if (fs.existsSync(archivo)) {
+    let datos;
+    try {
+      datos = JSON.parse(fs.readFileSync(archivo, "utf8"));
+    } catch (e) {
+      console.error(`publicaciones/${base}.json no es un JSON válido: ${e.message}`);
+      process.exit(1);
+    }
+    const raras = Object.keys(datos).filter((k) => !CLAVES.includes(k) && !k.startsWith("_"));
+    if (raras.length) console.warn(`⚠ publicaciones/${base}.json: no reconozco ${raras.map((k) => `"${k}"`).join(", ")} (se ignora). Claves válidas: ${CLAVES.filter((k) => k !== "ids" && k !== "portada").join(", ")}`);
+    return { nombre: base, datos };
+  }
+  // compatibilidad: presets viejos dentro de config.json
+  const viejos = config.presets || config.modos || {};
+  if (viejos[base]) return { nombre: base, datos: viejos[base] };
+  console.error(`No existe publicaciones/${base}.json.`);
+  mostrarPublicaciones();
   process.exit(1);
 }
+
+function mostrarPublicaciones() {
+  const archivos = archivosPublicaciones();
+  if (!archivos.length) {
+    console.log("No hay publicaciones todavía. Crea un archivo en publicaciones/, por ejemplo publicaciones/mi-carrusel.json");
+    return;
+  }
+  console.log("Publicaciones disponibles (publicaciones/*.json):\n");
+  for (const f of archivos) {
+    let titulo = "";
+    try {
+      const d = JSON.parse(fs.readFileSync(path.join(PUBLICACIONES_DIR, f), "utf8"));
+      titulo = lineas(d.titulo ?? d.portada?.titulo ?? "").replace(/\n/g, " ");
+    } catch { titulo = "(JSON con errores)"; }
+    console.log(`  ${f.replace(/\.json$/, "").padEnd(24)} ${titulo}`);
+  }
+  console.log("\nUso:  npm run publicacion <nombre>          (agrega  -- --listar  para ver qué productos entran)");
+}
+
+const nombrePub = cli._[0] || cli.preset || cli.modo;
+const opcionesDeConsola = ["ids", "productos", "categoria", "filtro", "buscar", "precio-min", "precio-max", "titulo"];
+if (!nombrePub && !opcionesDeConsola.some((k) => cli[k])) {
+  mostrarPublicaciones();
+  process.exit(0);
+}
+const { nombre: nombrePreset = null, datos: pub = {} } = nombrePub ? cargarPublicacion(nombrePub) : {};
+
+// El JSON da los valores; lo que pases por consola manda
+const opt = {
+  ids: lista(cli.ids || cli.productos) || lista(pub.productos ?? pub.ids),
+  categorias: lista(cli.categoria) || lista(pub.categoria) || [],
+  filtros: lista(cli.filtro) || lista(pub.filtro) || [],
+  buscar: cli.buscar || pub.buscar,
+  precioMin: Number(cli["precio-min"] ?? pub.precioMin ?? 0),
+  precioMax: Number(cli["precio-max"] ?? pub.precioMax ?? Infinity),
+  incluirAgotados: cli["incluir-agotados"] || pub.incluirAgotados || false,
+  orden: cli.orden || pub.orden,
+  limite: cli.limite != null ? Number(cli.limite) : pub.limite,
+  titulo: cli.titulo ?? pub.titulo ?? pub.portada?.titulo,
+  subtitulo: cli.subtitulo ?? pub.subtitulo ?? pub.portada?.subtitulo ?? "",
+  tituloPost: cli["titulo-post"] ?? pub.tituloPost,
+  conPortada: !(cli["sin-portada"] || pub.sinPortada),
+  listar: !!cli.listar,
+  carpeta: cli.nombre || pub.carpeta,
+};
+const MAX_IMAGENES = 20; // límite de Instagram por carrusel
 
 // ---------- datos de la tienda ----------
 function leerEnv() {
@@ -56,24 +154,82 @@ function formatearWhatsapp(num = "") {
 const whatsapp = formatearWhatsapp(env.PUBLIC_WHATSAPP_NUMBER);
 const dominio = config.dominio;
 
-function leerProductos() {
-  const todos = fs.readdirSync(PRODUCTOS_DIR).filter((f) => f.endsWith(".json")).map((f) => ({
+// ---------- selección de productos ----------
+const normalizar = (t = "") => t.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase().trim();
+const precioFinal = (p) => (p.salePrice && p.salePrice < p.price ? p.salePrice : p.price);
+const descuento = (p) => (p.salePrice && p.salePrice < p.price ? (p.price - p.salePrice) / p.price : 0);
+const FILTROS = {
+  semana: (p) => p.weeklyDeal === true,
+  weeklydeal: (p) => p.weeklyDeal === true,
+  nuevo: (p) => p.isNew === true,
+  nuevos: (p) => p.isNew === true,
+  isnew: (p) => p.isNew === true,
+  oferta: (p) => descuento(p) > 0,
+  destacado: (p) => p.featured === true,
+  featured: (p) => p.featured === true,
+};
+const ORDENES = {
+  descuento: (a, b) => descuento(b) - descuento(a) || a.name.localeCompare(b.name),
+  precio: (a, b) => precioFinal(a) - precioFinal(b),
+  "-precio": (a, b) => precioFinal(b) - precioFinal(a),
+  nombre: (a, b) => a.name.localeCompare(b.name, "es"),
+};
+
+function leerCatalogo() {
+  return fs.readdirSync(PRODUCTOS_DIR).filter((f) => f.endsWith(".json")).map((f) => ({
     slug: f.replace(/\.json$/, ""),
     ...JSON.parse(fs.readFileSync(path.join(PRODUCTOS_DIR, f), "utf8")),
   }));
+}
 
-  if (slugsPedidos) {
-    return slugsPedidos.map((slug) => {
-      const p = todos.find((x) => x.slug === slug);
-      if (!p) console.warn(`⚠ No existe el producto ${slug}, se salta`);
-      return p;
-    }).filter(Boolean);
+function seleccionar(todos) {
+  for (const f of opt.filtros) {
+    if (!FILTROS[normalizar(f)]) {
+      console.error(`Filtro "${f}" no existe. Opciones: semana, nuevo, oferta, destacado`);
+      process.exit(1);
+    }
+  }
+  if (opt.orden && !ORDENES[opt.orden] && opt.orden !== "aleatorio") {
+    console.error(`Orden "${opt.orden}" no existe. Opciones: ${[...Object.keys(ORDENES), "aleatorio"].join(", ")}`);
+    process.exit(1);
   }
 
-  const descuento = (p) => (p.salePrice && p.salePrice < p.price ? (p.price - p.salePrice) / p.price : 0);
-  return todos
-    .filter((p) => p[modoCfg.filtro] === true && p.inStock !== false)
-    .sort((a, b) => descuento(b) - descuento(a) || a.name.localeCompare(b.name));
+  let res;
+  if (opt.ids) {
+    // ids: la lista y el orden los defines tú; los demás filtros no aplican
+    res = opt.ids.map((id) => (id.startsWith("vc-") ? id : `vc-${id}`)).map((slug) => {
+      const p = todos.find((x) => x.slug === slug);
+      if (!p) console.warn(`⚠ No existe el producto ${slug}, se salta`);
+      else if (p.inStock === false) console.warn(`⚠ ${slug} (${p.name}) está agotado, igual se incluye porque lo pediste`);
+      return p;
+    }).filter(Boolean);
+  } else {
+    const cats = opt.categorias.map(normalizar);
+    const buscar = normalizar(opt.buscar || "");
+    res = todos.filter((p) =>
+      (opt.incluirAgotados || p.inStock !== false) &&
+      (!cats.length || cats.some((c) => normalizar(p.category).includes(c))) &&
+      opt.filtros.every((f) => FILTROS[normalizar(f)](p)) &&
+      (!buscar || normalizar(p.name).includes(buscar)) &&
+      precioFinal(p) >= opt.precioMin && precioFinal(p) <= opt.precioMax,
+    );
+    if (cats.length && !res.length) {
+      const conteo = {};
+      for (const p of todos) conteo[p.category] = (conteo[p.category] || 0) + 1;
+      console.error("Categorías disponibles:\n" + Object.entries(conteo).sort((a, b) => b[1] - a[1]).map(([c, n]) => `  ${c} (${n})`).join("\n"));
+    }
+  }
+
+  if (opt.orden === "aleatorio") res = res.map((p) => [Math.random(), p]).sort((a, b) => a[0] - b[0]).map(([, p]) => p);
+  else if (opt.orden) res.sort(ORDENES[opt.orden]);
+  else if (!opt.ids) res.sort(ORDENES.descuento);
+
+  const max = Math.min(opt.limite ?? Infinity, MAX_IMAGENES - (opt.conPortada ? 1 : 0));
+  if (res.length > max) {
+    if (opt.limite == null || opt.limite > max) console.warn(`⚠ Entran ${res.length} productos; Instagram admite ${MAX_IMAGENES} imágenes por carrusel. Se usan los primeros ${max}.`);
+    res = res.slice(0, max);
+  }
+  return res;
 }
 
 // ---------- diseño ----------
@@ -143,6 +299,9 @@ async function fondoDifuso(input, w, hh) {
 }
 
 // ---------- plantillas ----------
+// Tamaño de letra para que la línea más larga quepa en `ancho` px (Archivo Black ≈ 0.68em por letra en mayúscula, medido)
+const tamanoQueCabe = (lineasTxt, max, ancho) =>
+  Math.min(max, Math.floor(ancho / (Math.max(...lineasTxt.map((l) => l.length)) * 0.68)));
 async function logoNode() {
   const { src, w, h: hh } = await dataUri(path.join(AQUI, "assets/logo1.png"), 400);
   const mw = 170, mh = Math.round((hh / w) * mw);
@@ -152,6 +311,7 @@ async function logoNode() {
 }
 
 function tituloPost(p) {
+  if (opt.tituloPost) return lineas(opt.tituloPost);
   if (p.isNew) return config.titulosPost.nuevo;
   if (p.salePrice && p.salePrice < p.price) return config.titulosPost.oferta;
   return config.titulosPost.normal;
@@ -174,8 +334,8 @@ function post({ p, foto, fondo, logo }) {
   return h("div", { width: W, height: H, flexDirection: "column", fontFamily: "Poppins", background: C.blanco },
     h("div", { justifyContent: "space-between", alignItems: "center", padding: "36px 60px 0" },
       h("div", { flexDirection: "column", lineHeight: 0.95 },
-        ...tituloPost(p).split("\n").map((l) =>
-          h("div", { fontSize: 76, fontFamily: DISPLAY, color: C.violetaOsc, letterSpacing: -2, textTransform: "uppercase" }, l)),
+        ...((ls) => ls.map((l) =>
+          h("div", { fontSize: tamanoQueCabe(ls, 76, 760), fontFamily: DISPLAY, color: C.violetaOsc, letterSpacing: -2, textTransform: "uppercase" }, l)))(tituloPost(p).split("\n")),
       ),
       logo,
     ),
@@ -213,8 +373,8 @@ async function portada({ titulo, subtitulo }) {
         img(m.src, { width: mw, height: mh, marginLeft: 16 }),
       ),
       h("div", { flexDirection: "column", alignItems: "center", marginTop: 70, lineHeight: 0.95 },
-        ...titulo.split("\n").map((l) =>
-          h("div", { fontSize: 110, fontFamily: DISPLAY, color: C.violetaOsc, letterSpacing: -3, textTransform: "uppercase" }, l)),
+        ...((ls) => ls.map((l) =>
+          h("div", { fontSize: tamanoQueCabe(ls, 110, 920), fontFamily: DISPLAY, color: C.violetaOsc, letterSpacing: -3, textTransform: "uppercase", textAlign: "center", justifyContent: "center" }, l)))(titulo.split("\n")),
       ),
       h("div", { fontSize: 38, fontWeight: 500, color: C.blanco, textAlign: "center", marginTop: 36, lineHeight: 1.3, maxWidth: 860, justifyContent: "center" },
         // evita que la última palabra quede sola en una línea
@@ -235,22 +395,37 @@ async function render(node, out) {
   console.log("✔", path.relative(AQUI, out));
 }
 
-let productos = leerProductos();
+const productos = seleccionar(leerCatalogo());
 if (!productos.length) {
-  console.error(`No hay productos para el modo "${modo}" (campo ${modoCfg.filtro}: true).`);
+  console.error("No hay productos que cumplan esos filtros.");
   process.exit(1);
 }
-const max = config.maxPosts - (conPortada ? 0 : -1);
-if (productos.length > max) {
-  console.warn(`⚠ Hay ${productos.length} productos; Instagram admite 20 imágenes por carrusel. Se usan los primeros ${max}.`);
-  productos = productos.slice(0, max);
+
+if (opt.listar) {
+  console.log(`${productos.length} producto(s)${nombrePreset ? ` — publicaciones/${nombrePreset}.json` : ""}:\n`);
+  for (const p of productos) {
+    const oferta = descuento(p) > 0 ? `  (antes ${cop(p.price)})` : "";
+    console.log(`  ${p.slug.padEnd(16)} ${p.name.slice(0, 40).padEnd(41)} ${String(p.category).padEnd(20)} ${cop(precioFinal(p)).padStart(9)}${oferta}`);
+  }
+  console.log(`\nPara fijar esta lista en un JSON:\n  "productos": [${productos.map((p) => `"${p.slug.replace(/^vc-/, "")}"`).join(", ")}]`);
+  process.exit(0);
+}
+
+if (opt.conPortada && !opt.titulo) {
+  console.error(nombrePreset
+    ? `Falta el título de la portada: agrega "titulo" en publicaciones/${nombrePreset}.json (o "sinPortada": true).`
+    : 'Falta el título de la portada: usa --titulo "Mi título|segunda línea", una publicación, o --sin-portada.');
+  process.exit(1);
 }
 
 const fecha = new Date().toLocaleDateString("sv-SE", { timeZone: "America/Bogota" });
-const salida = path.join(AQUI, "salida", `${fecha}-${slugsPedidos ? "seleccion" : modo}`);
+const slugify = (t) => normalizar(t).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40);
+const nombreCarpeta = opt.carpeta || `${fecha}-${nombrePreset || (opt.titulo ? slugify(opt.titulo) : "carrusel")}`;
+const salida = path.join(AQUI, "salida", nombreCarpeta);
+fs.rmSync(salida, { recursive: true, force: true });
 fs.mkdirSync(salida, { recursive: true });
 
-if (conPortada) await render(await portada(modoCfg.portada), path.join(salida, "00-portada.png"));
+if (opt.conPortada) await render(await portada({ titulo: lineas(opt.titulo), subtitulo: opt.subtitulo }), path.join(salida, "00-portada.png"));
 
 const logo = await logoNode();
 let n = 1;

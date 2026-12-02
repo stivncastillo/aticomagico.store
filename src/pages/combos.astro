@@ -1,0 +1,35 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import ComboCard from "@/components/ComboCard.astro";
+import { siteConfig } from "@/lib/config";
+import { getActiveCombos } from "@/lib/combo";
+
+const combos = await getActiveCombos();
+---
+
+<Layout
+  title="Combos"
+  description={`Combos armados de ${siteConfig.name}, con descuento sobre comprar cada cosa por separado.`}
+>
+  <section class="container-page py-12 sm:py-16">
+    <h1 class="text-3xl font-extrabold text-ink-900 sm:text-4xl">Combos</h1>
+    <p class="mt-3 max-w-2xl text-ink-700">
+      Paquetes armados a mano, pensados para regalar o para darte un gusto completo - salen más
+      baratos que comprar cada cosa por separado.
+    </p>
+
+    {
+      combos.length > 0 ? (
+        <div class="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2">
+          {combos.map((combo) => (
+            <ComboCard {...combo} />
+          ))}
+        </div>
+      ) : (
+        <p class="mt-10 text-center text-ink-700">
+          Por ahora no hay combos activos. Volvé pronto.
+        </p>
+      )
+    }
+  </section>
+</Layout>

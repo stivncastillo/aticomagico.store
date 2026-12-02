@@ -1,6 +1,6 @@
 {
   "name": "Molino Para Café",
-  "price": 36000,
+  "price": 34000,
   "salePrice": null,
   "discountPercentage": null,
   "category": "Cocina",
@@ -10,5 +10,9 @@
   "inStock": true,
   "isNew": false,
   "imageAlt": "Molino Para Café",
-  "image": "https://firebasestorage.googleapis.com/v0/b/mi-catalogo-1f031.appspot.com/o/variedades_tv_cali-igebhjnvmsf-aqsx238exo.png?alt=media&token=2704e430-a69b-40bf-bdd1-f01648aa7820"
+  "image": "https://firebasestorage.googleapis.com/v0/b/mi-catalogo-1f031.appspot.com/o/variedades_tv_cali-igebhjnvmsf-aqsx238exo.png?alt=media&token=2704e430-a69b-40bf-bdd1-f01648aa7820",
+  "images": [
+    "https://exitocol.vtexassets.com/arquivos/ids/23230925/molino-de-cafe-electrico-multifuncional-trituradora-granos.jpg",
+    "https://firebasestorage.googleapis.com/v0/b/mi-catalogo-1f031.appspot.com/o/variedades_tv_cali-igebhjnvmsf-aqsx238exo.png?alt=media&token=2704e430-a69b-40bf-bdd1-f01648aa7820"
+  ]
 }

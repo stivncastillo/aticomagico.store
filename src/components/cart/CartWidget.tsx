@@ -155,6 +155,11 @@ export default function CartWidget() {
                             <p className="text-sm font-semibold text-ink-900">
                               {item.name}
                             </p>
+                            {item.includes && item.includes.length > 0 && (
+                              <p className="text-xs text-ink-700">
+                                Incluye: {item.includes.join(", ")}
+                              </p>
+                            )}
                             <p className="text-xs text-ink-700">
                               {formatPrice(item.price)} c/u
                             </p>

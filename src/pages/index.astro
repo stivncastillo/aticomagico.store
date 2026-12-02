@@ -4,12 +4,18 @@ import Layout from "@/layouts/Layout.astro";
 import Hero from "@/components/Hero.astro";
 import HowToBuy from "@/components/HowToBuy.astro";
 import ProductCard from "@/components/ProductCard";
+import ComboCard from "@/components/ComboCard.astro";
 import { siteConfig } from "@/lib/config";
+import { getActiveCombos } from "@/lib/combo";
 
 const allProducts = await getCollection("products");
 const weeklyProducts = allProducts.filter((p) => p.data.weeklyDeal).slice(0, 8);
 // Los 8 productos mas recientes marcados es_nuevo=TRUE en el Excel.
 const newProducts = allProducts.filter((p) => p.data.isNew).slice(0, 8);
+// Combos vigentes (ver startDate/endDate en cada combo y la nota sobre
+// que esto se evalua en el momento del build, en src/lib/combo.ts).
+// Mostramos hasta 4 en el home, el resto esta en /combos.
+const combos = (await getActiveCombos()).slice(0, 4);
 ---
 
 <Layout title={siteConfig.name}>
@@ -69,6 +75,25 @@ const newProducts = allProducts.filter((p) => p.data.isNew).slice(0, 8);
       }
     </div>
   </section>
+
+  {
+    combos.length > 0 && (
+      <section class="container-page py-10 sm:py-16">
+        <div class="flex items-end justify-between">
+          <h2 class="text-2xl font-bold text-ink-900 sm:text-3xl">Combos</h2>
+          <a href="/combos" class="text-sm font-semibold text-brand-600 hover:underline">
+            Ver todo →
+          </a>
+        </div>
+
+        <div class="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2">
+          {combos.map((combo) => (
+            <ComboCard {...combo} />
+          ))}
+        </div>
+      </section>
+    )
+  }
 
   <HowToBuy />
 
