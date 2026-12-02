@@ -21,5 +21,8 @@
     "nuevo": "¡Producto\nnuevo!",
     "oferta": "¡Oferta de\nla semana!",
     "normal": "¡Top de\nla semana!"
+  },
+  "marketplace": {
+    "textoPedidos": "Pedidos:\nEn Cali: Se paga antes o en el momento de la entrega, el domicilio dentro de la ciudad 7.000, si la compra es mayor a 150.000 el domicilio es gratis.\nOtras ciudades: Se maneja pago anticipado para enviar el producto. El costo del envío lo asume el comprador, si la compra es mayor a 150.000 el envío es gratis.\nComprar es más fácil por nuestra página: www.elpaquetote.com"
   }
 }

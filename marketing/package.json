@@ -7,7 +7,8 @@
   "scripts": {
     "semana": "node generar.mjs --modo semana",
     "nuevos": "node generar.mjs --modo nuevos",
-    "generar": "node generar.mjs"
+    "generar": "node generar.mjs",
+    "marketplace": "node marketplace.mjs"
   },
   "dependencies": {
     "@resvg/resvg-js": "^2.6.2",
