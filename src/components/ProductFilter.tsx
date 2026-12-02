@@ -19,17 +19,33 @@ interface Props {
 }
 
 const PAGE_SIZE = 24;
+const CATEGORY_PARAM = "categoria";
+
+function computeCategories(products: ProductItem[]): string[] {
+  const unique = Array.from(new Set(products.map((p) => p.category)));
+  return ["Todos", "Nuevos", "Descuentos", ...unique];
+}
+
+// Lee la categoria desde ?categoria=... en la URL (si existe y es valida)
+// para que un link compartido abra el catalogo ya filtrado. Comparacion
+// sin distinguir mayusculas/minusculas por si alguien edita el link a mano.
+function readCategoryFromUrl(validCategories: string[]): string | null {
+  if (typeof window === "undefined") return null;
+  const raw = new URLSearchParams(window.location.search).get(CATEGORY_PARAM);
+  if (!raw) return null;
+  return validCategories.find((c) => c.toLowerCase() === raw.toLowerCase()) ?? null;
+}
 
 export default function ProductFilter({ products }: Props) {
   const [query, setQuery] = useState("");
-  const [category, setCategory] = useState<string>("Todos");
+  const [category, setCategory] = useState<string>(() => {
+    const initialCategories = computeCategories(products);
+    return readCategoryFromUrl(initialCategories) ?? "Todos";
+  });
   const [page, setPage] = useState(1);
   const topRef = useRef<HTMLDivElement>(null);
 
-  const categories = useMemo(() => {
-    const unique = Array.from(new Set(products.map((p) => p.category)));
-    return ["Todos", "Nuevos", "Descuentos", ...unique];
-  }, [products]);
+  const categories = useMemo(() => computeCategories(products), [products]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -53,6 +69,22 @@ export default function ProductFilter({ products }: Props) {
   useEffect(() => {
     setPage(1);
   }, [query, category]);
+
+  // Reflejamos la categoria elegida en la URL (?categoria=Hogar) para que se
+  // pueda copiar y compartir el link tal cual - replaceState en vez de
+  // pushState para no llenar el historial de "atras" con cada click en una
+  // pestana. "Todos" es el estado por defecto, asi que lo dejamos sin
+  // parametro para que el link del catalogo general siga siendo limpio.
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const url = new URL(window.location.href);
+    if (category === "Todos") {
+      url.searchParams.delete(CATEGORY_PARAM);
+    } else {
+      url.searchParams.set(CATEGORY_PARAM, category);
+    }
+    window.history.replaceState({}, "", url);
+  }, [category]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
 

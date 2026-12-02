@@ -1,0 +1,25 @@
+{
+  "dominio": "www.elpaquetote.com",
+  "maxPosts": 19,
+  "modos": {
+    "semana": {
+      "filtro": "weeklyDeal",
+      "portada": {
+        "titulo": "Productos\nde la semana",
+        "subtitulo": "Conoce los productos que estamos promocionando esta semana en El Paquetote"
+      }
+    },
+    "nuevos": {
+      "filtro": "isNew",
+      "portada": {
+        "titulo": "Productos\nnuevos",
+        "subtitulo": "Lo último que llegó a El Paquetote. Antes de que vuele."
+      }
+    }
+  },
+  "titulosPost": {
+    "nuevo": "¡Producto\nnuevo!",
+    "oferta": "¡Oferta de\nla semana!",
+    "normal": "¡Top de\nla semana!"
+  }
+}

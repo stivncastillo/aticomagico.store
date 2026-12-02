@@ -5,14 +5,11 @@ import Hero from "@/components/Hero.astro";
 import HowToBuy from "@/components/HowToBuy.astro";
 import ProductCard from "@/components/ProductCard";
 import { siteConfig } from "@/lib/config";
-import { pickRandom } from "@/lib/product";
 
 const allProducts = await getCollection("products");
-// Mostramos 4 al azar entre TODOS los marcados destacado=TRUE en el Excel
-// (Stiven suele dejar mas de 4 marcados a proposito) - se reeligen en cada
-// build, ver pickRandom() en src/lib/product.ts.
-const featured = pickRandom(allProducts.filter((p) => p.data.featured), 4);
 const weeklyProducts = allProducts.filter((p) => p.data.weeklyDeal).slice(0, 8);
+// Los 8 productos mas recientes marcados es_nuevo=TRUE en el Excel.
+const newProducts = allProducts.filter((p) => p.data.isNew).slice(0, 8);
 ---
 
 <Layout title={siteConfig.name}>
@@ -46,15 +43,15 @@ const weeklyProducts = allProducts.filter((p) => p.data.weeklyDeal).slice(0, 8);
 
   <section class="container-page py-10 sm:py-16">
     <div class="flex items-end justify-between">
-      <h2 class="text-2xl font-bold text-ink-900 sm:text-3xl">Más Vendidos</h2>
-      <a href="/catalogo" class="text-sm font-semibold text-brand-600 hover:underline">
+      <h2 class="text-2xl font-bold text-ink-900 sm:text-3xl">Nuevos</h2>
+      <a href="/catalogo?categoria=Nuevos" class="text-sm font-semibold text-brand-600 hover:underline">
         Ver todo →
       </a>
     </div>
 
     <div class="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-6 lg:grid-cols-4">
       {
-        featured.map((product) => (
+        newProducts.map((product) => (
           <ProductCard
             client:visible
             slug={product.id}
