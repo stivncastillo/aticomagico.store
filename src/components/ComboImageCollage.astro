@@ -1,0 +1,51 @@
+---
+// Collage adaptativo de fotos de producto para un combo (sin foto propia
+// del combo armado - ver ComboCard.astro). Compartido entre la tarjeta
+// (/combos y home) y la pagina de detalle (/combos/<slug>) para que el
+// layout de 2/3/4 fotos no se duplique en dos archivos y se desalinee
+// con el tiempo (ya paso una vez con ProductCard, ver
+// claude/setup-proyecto-astro.md).
+interface Props {
+  images: string[];
+  alt: string;
+  // Foto propia del combo ya armado, si mas adelante hay una real.
+  coverImage?: string;
+  // Clases del contenedor (aspect ratio, bordes redondeados, etc) - cada
+  // lugar que usa el collage decide su propio tamano.
+  class?: string;
+}
+
+const { images, alt, coverImage, class: className = "" } = Astro.props;
+const list = images.slice(0, 4);
+---
+
+<div class:list={["relative overflow-hidden bg-black/5", className]}>
+  {
+    coverImage ? (
+      <img src={coverImage} alt={alt} loading="lazy" class="h-full w-full object-cover" />
+    ) : list.length >= 4 ? (
+      <div class="grid h-full w-full grid-cols-2 grid-rows-2 gap-0.5">
+        {list.slice(0, 4).map((src) => (
+          <img src={src} alt={alt} loading="lazy" class="h-full w-full object-cover" />
+        ))}
+      </div>
+    ) : list.length === 3 ? (
+      <div class="grid h-full w-full grid-cols-2 grid-rows-2 gap-0.5">
+        <img
+          src={list[0]}
+          alt={alt}
+          loading="lazy"
+          class="col-span-1 row-span-2 h-full w-full object-cover"
+        />
+        <img src={list[1]} alt={alt} loading="lazy" class="h-full w-full object-cover" />
+        <img src={list[2]} alt={alt} loading="lazy" class="h-full w-full object-cover" />
+      </div>
+    ) : (
+      <div class="grid h-full w-full grid-cols-2 gap-0.5">
+        {list.slice(0, 2).map((src) => (
+          <img src={src} alt={alt} loading="lazy" class="h-full w-full object-cover" />
+        ))}
+      </div>
+    )
+  }
+</div>

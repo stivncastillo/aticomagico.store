@@ -1,0 +1,13 @@
+{
+  "name": "Combo Paquetito",
+  "price": 95000,
+  "description": "Para que los peques pinten, jueguen y se entretengan sin pedir el celular. Horas de diversión garantizada (y un ratico de paz para vos).",
+  "freeShipping": false,
+  "items": [
+    { "product": "vc-1181a-1182r" },
+    { "product": "vc-2250" },
+    { "product": "vc-2278" }
+  ],
+  "startDate": "2026-12-01",
+  "endDate": "2026-12-10"
+}

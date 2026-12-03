@@ -7,5 +7,67 @@
   },
   "marketplace": {
     "textoPedidos": "Pedidos:\nEn Cali: Se paga antes o en el momento de la entrega, el domicilio dentro de la ciudad 7.000, si la compra es mayor a 150.000 el domicilio es gratis.\nOtras ciudades: Se maneja pago anticipado para enviar el producto. El costo del envío lo asume el comprador, si la compra es mayor a 150.000 el envío es gratis.\nComprar es más fácil por nuestra página: www.elpaquetote.com"
+  },
+  "temas": {
+    "naranja": {
+      "fondo": "#FF9D50",
+      "fondoAbajo": "#F07A2C",
+      "titulo": "#2E1065",
+      "subtitulo": "#FFFFFF",
+      "circulo": "#FFFFFF",
+      "pie": "#2E1065",
+      "pieTexto": "#FFFFFF",
+      "pieAcento": "#FF9D50"
+    },
+    "violeta": {
+      "fondo": "#5B21B6",
+      "fondoAbajo": "#2E1065",
+      "titulo": "#FF9D50",
+      "subtitulo": "#FFFFFF",
+      "circulo": "#FFFFFF",
+      "pie": "#FF9D50",
+      "pieTexto": "#2E1065",
+      "pieAcento": "#FFFFFF"
+    },
+    "noche": {
+      "fondo": "#1F1147",
+      "fondoAbajo": "#0F0826",
+      "titulo": "#FFFFFF",
+      "subtitulo": "#FFB57F",
+      "circulo": "#FF9D50",
+      "pie": "#FF9D50",
+      "pieTexto": "#1F1147",
+      "pieAcento": "#FFFFFF"
+    },
+    "crema": {
+      "fondo": "#FFF4E6",
+      "fondoAbajo": "#FFE2C4",
+      "titulo": "#2E1065",
+      "subtitulo": "#C2410C",
+      "circulo": "#FFFFFF",
+      "pie": "#2E1065",
+      "pieTexto": "#FFFFFF",
+      "pieAcento": "#FF9D50"
+    },
+    "mostaza": {
+      "fondo": "#F2B935",
+      "fondoAbajo": "#E09B1A",
+      "titulo": "#2E1065",
+      "subtitulo": "#2E1065",
+      "circulo": "#FFFFFF",
+      "pie": "#2E1065",
+      "pieTexto": "#FFFFFF",
+      "pieAcento": "#F2B935"
+    },
+    "navidad": {
+      "fondo": "#C0392B",
+      "fondoAbajo": "#8E1B12",
+      "titulo": "#FFF4E6",
+      "subtitulo": "#F2B935",
+      "circulo": "#FFF4E6",
+      "pie": "#3B0A06",
+      "pieTexto": "#FFF4E6",
+      "pieAcento": "#F2B935"
+    }
   }
 }

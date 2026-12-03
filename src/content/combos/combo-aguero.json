@@ -1,0 +1,13 @@
+{
+  "name": "Combo Vuelta a la Cuadra",
+  "price": 89000,
+  "description": "Dicen que dar la vuelta a la cuadra con la maleta en la mano atrae viajes en el año nuevo. Nosotros no juzgamos las tradiciones, solo te damos con qué cumplirlas.",
+  "freeShipping": false,
+  "items": [
+    { "product": "vc-2196" },
+    { "product": "vc-2768" },
+    { "product": "vc-2040" }
+  ],
+  "startDate": "2026-12-01",
+  "endDate": "2026-12-10"
+}

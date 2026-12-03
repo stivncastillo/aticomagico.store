@@ -30,8 +30,52 @@ Todas son opcionales, salvo `titulo` si la publicación lleva portada.
 | `limite` | `10` | Máximo de productos (Instagram admite 20 imágenes contando la portada) |
 | `carpeta` | `"amigo-secreto"` | Carpeta de salida en `salida/` (por defecto `<fecha>-<nombre del archivo>`) |
 
+| `tema` | `"violeta"` | Paleta de colores de la portada. Ver abajo |
+| `colores` | `{ "titulo": "#FFFFFF" }` | Cambia colores puntuales de la portada encima del tema |
+
 Si escribes mal una clave (ej. `"precioMaximo"`), el script te avisa.
 
 **Truco:** arma la publicación con filtros, corre `--listar`, y te imprime la
 línea `"productos": [...]` lista para pegar en el JSON si quieres fijar esa
 selección y quitar o reordenar productos a mano.
+
+## Colores de la portada
+
+Para que no todas las portadas se vean iguales, cada publicación puede llevar
+su `tema`. Los temas están en `config.json` → `temas`:
+
+`naranja` (el de siempre, por defecto), `violeta`, `noche`, `crema`,
+`mostaza`, `navidad`.
+
+Para verlos todos con el título de tu publicación antes de escoger:
+
+```bash
+npm run publicacion amigo-secreto-pobre -- --temas
+```
+
+Eso deja una portada por tema en `salida/<fecha>-<nombre>-temas/`. También
+puedes probar uno sin tocar el JSON con `-- --tema noche`.
+
+Si quieres cambiar solo un color del tema, usa `colores` (formato hex):
+
+```json
+{
+  "tema": "navidad",
+  "colores": { "titulo": "#FFFFFF", "circulo": "#F2B935" }
+}
+```
+
+| Color | Qué pinta |
+| --- | --- |
+| `fondo` | Fondo (arriba) |
+| `fondoAbajo` | Fondo abajo (degradado). Si es igual a `fondo`, queda plano |
+| `titulo` | Título grande |
+| `subtitulo` | Texto debajo del título |
+| `circulo` | Círculo detrás de la mascota |
+| `pie` | Franja de abajo |
+| `pieTexto` | "DESLIZA" |
+| `pieAcento` | La flecha y el dominio |
+
+Para crear un tema nuevo que puedas reusar, cópialo en `config.json` →
+`temas` con otro nombre. Los posts de producto no cambian: mantienen el
+diseño de la marca para que el carrusel se reconozca.

@@ -1,6 +1,7 @@
 {
   "name": "El Paquetote Cafetero",
   "price": 98000,
+  "description": "Para el que no abre un ojo sin cafecito: muele el grano, lo prepara y se lo lleva calentito a donde vaya. Si en tu casa (o en la de quien se lo vas a regalar) el café es sagrado, este es el paquetote.",
   "freeShipping": false,
   "items": [
     { "product": "vc-2352" },
@@ -8,5 +9,5 @@
     { "product": "vc-2573" }
   ],
   "startDate": "2026-12-01",
-  "endDate": "2026-12-31"
+  "endDate": "2026-12-10"
 }

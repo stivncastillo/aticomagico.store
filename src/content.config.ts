@@ -46,6 +46,9 @@ const combos = defineCollection({
     // Precio final del combo, el que ya paso por la calculadora de
     // margen - no se recalcula en el sitio, se muestra tal cual.
     price: z.number().positive(),
+    // Texto largo para la pagina de detalle del combo (/combos/<slug>).
+    // Opcional: si no esta, la pagina simplemente no muestra esa seccion.
+    description: z.string().optional(),
     items: z
       .array(
         z.object({

@@ -8,12 +8,16 @@
 //
 // Claves del JSON (todas opcionales; ver publicaciones/README.md):
 //   productos, categoria, filtro, buscar, precioMin, precioMax, incluirAgotados,
-//   orden, limite, titulo, subtitulo, sinPortada, tituloPost, carpeta
+//   orden, limite, titulo, subtitulo, sinPortada, tituloPost, carpeta, tema, colores
+//
+// Colores de la portada: "tema" (paletas en config.json → temas) y/o "colores" para cambiar uno puntual.
+//   npm run publicacion semana -- --temas   → genera la portada en todos los temas para escoger
 //
 // Para pruebas rápidas, las mismas opciones existen por consola y le ganan al JSON:
 //   --ids a,b  --categoria a,b  --filtro semana|nuevo|oferta|destacado  --buscar texto
 //   --precio-min N  --precio-max N  --incluir-agotados  --orden descuento|precio|-precio|nombre|aleatorio
 //   --limite N  --titulo "A|B"  --subtitulo "..."  --sin-portada  --titulo-post "A|B"  --nombre carpeta  --listar
+//   --tema nombre  --temas
 //
 // Salida: salida/<fecha>-<publicación>/00-portada.png, 01-<slug>.png, ...  (la carpeta se limpia en cada corrida)
 import fs from "node:fs";
@@ -32,7 +36,7 @@ const CACHE_DIR = path.join(AQUI, ".cache");
 const config = JSON.parse(fs.readFileSync(path.join(AQUI, "config.json"), "utf8"));
 
 // ---------- argumentos ----------
-const FLAGS = new Set(["sin-portada", "listar", "incluir-agotados"]);
+const FLAGS = new Set(["sin-portada", "listar", "incluir-agotados", "temas"]);
 function parsearArgs(argv) {
   const out = { _: [] };
   for (let i = 0; i < argv.length; i++) {
@@ -59,7 +63,7 @@ const lineas = (t) => String(t).replace(/\\n/g, "\n").replace(/\s*\|\s*/g, "\n")
 
 // ---------- publicaciones ----------
 const CLAVES = ["productos", "ids", "categoria", "filtro", "buscar", "precioMin", "precioMax", "incluirAgotados",
-  "orden", "limite", "titulo", "subtitulo", "portada", "sinPortada", "tituloPost", "carpeta"];
+  "orden", "limite", "titulo", "subtitulo", "portada", "sinPortada", "tituloPost", "carpeta", "tema", "colores"];
 
 function archivosPublicaciones() {
   if (!fs.existsSync(PUBLICACIONES_DIR)) return [];
@@ -132,7 +136,37 @@ const opt = {
   conPortada: !(cli["sin-portada"] || pub.sinPortada),
   listar: !!cli.listar,
   carpeta: cli.nombre || pub.carpeta,
+  tema: cli.tema || pub.tema || "naranja",
+  colores: pub.colores || {},
+  verTemas: !!cli.temas,
 };
+
+// ---------- colores de la portada ----------
+const TEMAS = config.temas || {};
+const CLAVES_COLOR = ["fondo", "fondoAbajo", "titulo", "subtitulo", "circulo", "pie", "pieTexto", "pieAcento"];
+const esColor = (v) => typeof v === "string" && /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(v.trim());
+
+function coloresPortada(tema, extra = {}) {
+  const base = TEMAS[tema];
+  if (!base) {
+    console.error(`El tema "${tema}" no existe. Temas: ${Object.keys(TEMAS).join(", ")} (están en config.json → temas)`);
+    process.exit(1);
+  }
+  const res = { ...base };
+  for (const [k, v] of Object.entries(extra)) {
+    if (!CLAVES_COLOR.includes(k)) {
+      console.warn(`⚠ "colores.${k}" no existe (se ignora). Claves de color: ${CLAVES_COLOR.join(", ")}`);
+      continue;
+    }
+    if (!esColor(v)) {
+      console.warn(`⚠ "colores.${k}": "${v}" no es un color válido; usa formato hex, ej. "#FF9D50" (se ignora)`);
+      continue;
+    }
+    res[k] = v.trim();
+  }
+  res.fondoAbajo ||= res.fondo; // sin fondoAbajo = fondo plano
+  return res;
+}
 const MAX_IMAGENES = 20; // límite de Instagram por carrusel
 
 // ---------- datos de la tienda ----------
@@ -299,9 +333,9 @@ async function fondoDifuso(input, w, hh) {
 }
 
 // ---------- plantillas ----------
-// Tamaño de letra para que la línea más larga quepa en `ancho` px (Archivo Black ≈ 0.68em por letra en mayúscula, medido)
+// Tamaño de letra para que la línea más larga quepa en `ancho` px (Archivo Black ≈ 0.76em por letra en mayúscula; con letras anchas como M y O hace falta ese margen)
 const tamanoQueCabe = (lineasTxt, max, ancho) =>
-  Math.min(max, Math.floor(ancho / (Math.max(...lineasTxt.map((l) => l.length)) * 0.68)));
+  Math.min(max, Math.floor(ancho / (Math.max(...lineasTxt.map((l) => l.length)) * 0.76)));
 async function logoNode() {
   const { src, w, h: hh } = await dataUri(path.join(AQUI, "assets/logo1.png"), 400);
   const mw = 170, mh = Math.round((hh / w) * mw);
@@ -361,29 +395,29 @@ function post({ p, foto, fondo, logo }) {
   );
 }
 
-async function portada({ titulo, subtitulo }) {
+async function portada({ titulo, subtitulo, colores: K }) {
   const m = await dataUri(path.join(AQUI, "assets/mascota.png"), 900);
   const mw = 200, mh = Math.round((m.h / m.w) * mw);
   return h("div", {
     width: W, height: H, flexDirection: "column", alignItems: "center", fontFamily: "Poppins",
-    backgroundImage: `linear-gradient(180deg, ${C.naranja} 0%, ${C.naranja} 50%, ${C.naranjaOsc} 100%)`,
+    backgroundImage: `linear-gradient(180deg, ${K.fondo} 0%, ${K.fondo} 50%, ${K.fondoAbajo} 100%)`,
   },
     h("div", { flexDirection: "column", alignItems: "center", justifyContent: "center", flexGrow: 1, padding: "0 80px" },
-      h("div", { width: 300, height: 300, borderRadius: 999, background: C.blanco, alignItems: "center", justifyContent: "center" },
+      h("div", { width: 300, height: 300, borderRadius: 999, background: K.circulo, alignItems: "center", justifyContent: "center" },
         img(m.src, { width: mw, height: mh, marginLeft: 16 }),
       ),
       h("div", { flexDirection: "column", alignItems: "center", marginTop: 70, lineHeight: 0.95 },
         ...((ls) => ls.map((l) =>
-          h("div", { fontSize: tamanoQueCabe(ls, 110, 920), fontFamily: DISPLAY, color: C.violetaOsc, letterSpacing: -3, textTransform: "uppercase", textAlign: "center", justifyContent: "center" }, l)))(titulo.split("\n")),
+          h("div", { fontSize: tamanoQueCabe(ls, 110, 920), fontFamily: DISPLAY, color: K.titulo, letterSpacing: -3, textTransform: "uppercase", textAlign: "center", justifyContent: "center" }, l)))(titulo.split("\n")),
       ),
-      h("div", { fontSize: 38, fontWeight: 500, color: C.blanco, textAlign: "center", marginTop: 36, lineHeight: 1.3, maxWidth: 860, justifyContent: "center" },
+      h("div", { fontSize: 38, fontWeight: 500, color: K.subtitulo, textAlign: "center", marginTop: 36, lineHeight: 1.3, maxWidth: 860, justifyContent: "center" },
         // evita que la última palabra quede sola en una línea
         subtitulo.replace(/ (\S+)$/, " $1").replace("El Paquetote", "El Paquetote")),
     ),
-    h("div", { width: "100%", background: C.violetaOsc, height: 110, alignItems: "center", justifyContent: "center", gap: 24 },
-      h("div", { fontSize: 30, fontFamily: DISPLAY, color: C.blanco }, "DESLIZA"),
-      h("div", { fontSize: 30, fontFamily: DISPLAY, color: C.naranja }, "→"),
-      h("div", { fontSize: 28, fontWeight: 700, color: C.naranja, marginLeft: 24 }, dominio),
+    h("div", { width: "100%", background: K.pie, height: 110, alignItems: "center", justifyContent: "center", gap: 24 },
+      h("div", { fontSize: 30, fontFamily: DISPLAY, color: K.pieTexto }, "DESLIZA"),
+      h("div", { fontSize: 30, fontFamily: DISPLAY, color: K.pieAcento }, "→"),
+      h("div", { fontSize: 28, fontWeight: 700, color: K.pieAcento, marginLeft: 24 }, dominio),
     ),
   );
 }
@@ -411,6 +445,22 @@ if (opt.listar) {
   process.exit(0);
 }
 
+if (opt.verTemas) {
+  if (!opt.titulo) {
+    console.error("Para ver los temas hace falta un título (en el JSON o con --titulo).");
+    process.exit(1);
+  }
+  const fechaT = new Date().toLocaleDateString("sv-SE", { timeZone: "America/Bogota" });
+  const dirTemas = path.join(AQUI, "salida", `${fechaT}-${nombrePreset || "portada"}-temas`);
+  fs.rmSync(dirTemas, { recursive: true, force: true });
+  fs.mkdirSync(dirTemas, { recursive: true });
+  for (const t of Object.keys(TEMAS)) {
+    await render(await portada({ titulo: lineas(opt.titulo), subtitulo: opt.subtitulo, colores: coloresPortada(t, opt.colores) }), path.join(dirTemas, `${t}.png`));
+  }
+  console.log(`\nEscoge uno y ponlo en el JSON, por ejemplo:  "tema": "${Object.keys(TEMAS)[1] || Object.keys(TEMAS)[0]}"`);
+  process.exit(0);
+}
+
 if (opt.conPortada && !opt.titulo) {
   console.error(nombrePreset
     ? `Falta el título de la portada: agrega "titulo" en publicaciones/${nombrePreset}.json (o "sinPortada": true).`
@@ -425,7 +475,7 @@ const salida = path.join(AQUI, "salida", nombreCarpeta);
 fs.rmSync(salida, { recursive: true, force: true });
 fs.mkdirSync(salida, { recursive: true });
 
-if (opt.conPortada) await render(await portada({ titulo: lineas(opt.titulo), subtitulo: opt.subtitulo }), path.join(salida, "00-portada.png"));
+if (opt.conPortada) await render(await portada({ titulo: lineas(opt.titulo), subtitulo: opt.subtitulo, colores: coloresPortada(opt.tema, opt.colores) }), path.join(salida, "00-portada.png"));
 
 const logo = await logoNode();
 let n = 1;

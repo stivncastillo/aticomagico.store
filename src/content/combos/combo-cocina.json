@@ -1,0 +1,12 @@
+{
+  "name": "El Paquetote Cocinero",
+  "price": 130000,
+  "freeShipping": true,
+  "items": [
+    { "product": "vc-1213b-1214n" },
+    { "product": "vc-2898" },
+    { "product": "vc-2115" }
+  ],
+  "startDate": "2026-12-01",
+  "endDate": "2026-12-10"
+}

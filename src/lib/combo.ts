@@ -66,16 +66,31 @@ export function isComboActive(combo: Combo, now: Date = new Date()): boolean {
   return true;
 }
 
+/**
+ * Texto corto para mostrarle al usuario desde cuando el combo deja de
+ * estar disponible. Es solo informativo para el usuario - lo que
+ * realmente decide si el combo sigue publicado es isComboActive() en el
+ * momento del build (ver la nota de arriba). undefined si el combo no
+ * tiene endDate.
+ */
+export function formatComboEndDate(endDate: Date | undefined, locale: string): string | undefined {
+  if (!endDate) return undefined;
+  const formatter = new Intl.DateTimeFormat(locale, { day: "numeric", month: "long", year: "numeric" });
+  return `Disponible hasta el ${formatter.format(endDate)}`;
+}
+
 /** Lo que una tarjeta de combo necesita, ya con todo resuelto/calculado. */
 export interface ComboCardData {
   slug: string;
   name: string;
   price: number;
+  description?: string;
   freeShipping: boolean;
   loosePrice: number;
   discountPercent: number;
   includes: string[];
   collageImages: string[];
+  endDate?: Date;
 }
 
 /**
@@ -96,11 +111,13 @@ export async function getActiveCombos(now: Date = new Date()): Promise<ComboCard
         slug: combo.id,
         name: combo.data.name,
         price: combo.data.price,
+        description: combo.data.description,
         freeShipping: combo.data.freeShipping,
         loosePrice,
         discountPercent: getComboDiscountPercent(loosePrice, combo.data.price),
         includes: getComboIncludesList(items),
         collageImages: items.map(({ product }) => product.data.image),
+        endDate: combo.data.endDate,
       };
     })
   );

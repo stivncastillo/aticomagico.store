@@ -1,0 +1,167 @@
+---
+import { getCollection } from "astro:content";
+import { ArrowLeft } from "@lucide/astro";
+import Layout from "@/layouts/Layout.astro";
+import ComboCard from "@/components/ComboCard.astro";
+import ComboImageCollage from "@/components/ComboImageCollage.astro";
+import AddComboButton from "@/components/cart/AddComboButton";
+import { siteConfig } from "@/lib/config";
+import {
+  resolveComboItems,
+  getComboLoosePrice,
+  getComboDiscountPercent,
+  getComboIncludesList,
+  isComboActive,
+  getActiveCombos,
+  formatComboEndDate,
+} from "@/lib/combo";
+
+export async function getStaticPaths() {
+  const allCombos = await getCollection("combos");
+  // Solo generamos pagina para combos vigentes (misma regla que /combos
+  // y la seccion del home) - un combo vencido no deberia ser indexable.
+  const active = allCombos.filter((combo) => isComboActive(combo));
+  return Promise.all(
+    active.map(async (combo) => {
+      const items = await resolveComboItems(combo);
+      return { params: { slug: combo.id }, props: { combo, items } };
+    })
+  );
+}
+
+const { combo, items } = Astro.props;
+const { data } = combo;
+
+const loosePrice = getComboLoosePrice(items);
+const discountPercent = getComboDiscountPercent(loosePrice, data.price);
+const includes = getComboIncludesList(items);
+const collageImages = items.map(({ product }) => product.data.image);
+const comboImage = collageImages[0] ?? "";
+const availabilityText = formatComboEndDate(data.endDate, siteConfig.locale);
+
+const formatter = new Intl.NumberFormat(siteConfig.locale, {
+  style: "currency",
+  currency: siteConfig.currency,
+  maximumFractionDigits: 0,
+});
+
+// Otros combos vigentes para mostrar debajo, igual que "tambien te va a
+// antojar" en el detalle de producto.
+const others = (await getActiveCombos()).filter((c) => c.slug !== combo.id).slice(0, 2);
+---
+
+<Layout
+  title={data.name}
+  description={data.description || `${data.name}: incluye ${includes.join(", ")}.`}
+  image={comboImage}
+>
+  <section class="container-page py-10 sm:py-16">
+    <a
+      href="/combos"
+      class="inline-flex items-center gap-1.5 text-sm font-medium text-ink-700 hover:text-brand-600"
+    >
+      <ArrowLeft class="h-4 w-4" />
+      Volver a combos
+    </a>
+
+    <div class="mt-6 grid gap-10 lg:grid-cols-2">
+      <ComboImageCollage
+        images={collageImages}
+        alt={data.name}
+        class="aspect-square rounded-2xl"
+      />
+
+      <div>
+        {
+          (data.freeShipping || discountPercent > 0) && (
+            <div class="flex flex-wrap items-center gap-2">
+              {data.freeShipping && (
+                <span class="rounded-full bg-emerald-600 px-2.5 py-1 text-xs font-bold text-white">
+                  Envío gratis
+                </span>
+              )}
+              {discountPercent > 0 && (
+                <span class="rounded-full bg-red-600 px-2.5 py-1 text-xs font-bold text-white">
+                  -{discountPercent}%
+                </span>
+              )}
+            </div>
+          )
+        }
+
+        <h1 class="mt-2 text-3xl font-extrabold text-ink-900 sm:text-4xl">{data.name}</h1>
+
+        <div class="mt-4 flex flex-wrap items-baseline gap-3">
+          <span class="text-2xl font-bold text-ink-900">{formatter.format(data.price)}</span>
+          {
+            loosePrice > data.price && (
+              <span class="text-lg text-ink-700 line-through">{formatter.format(loosePrice)}</span>
+            )
+          }
+        </div>
+
+        {availabilityText && <p class="mt-2 text-sm text-ink-500">{availabilityText}</p>}
+
+        {data.description && <p class="mt-6 leading-relaxed text-ink-700">{data.description}</p>}
+
+        <div class="mt-8">
+          <h2 class="text-sm font-semibold text-ink-900">Qué incluye este combo</h2>
+          <ul class="mt-3 divide-y divide-ink-900/10 rounded-2xl border border-ink-900/10">
+            {
+              items.map(({ product, qty }) => (
+                <li class="flex items-center gap-3 p-3">
+                  <a
+                    href={`/producto/${product.id}`}
+                    class="h-14 w-14 shrink-0 overflow-hidden rounded-lg bg-black/5"
+                  >
+                    <img
+                      src={product.data.image}
+                      alt={product.data.name}
+                      loading="lazy"
+                      class="h-full w-full object-cover"
+                    />
+                  </a>
+                  <div class="flex-1">
+                    <a
+                      href={`/producto/${product.id}`}
+                      class="text-sm font-semibold text-ink-900 hover:text-brand-600"
+                    >
+                      {product.data.name}
+                    </a>
+                    <p class="text-xs text-ink-700">
+                      {qty > 1 ? `${qty} unidades` : "1 unidad"} · {formatter.format(product.data.price)}
+                      {qty > 1 && " c/u"}
+                    </p>
+                  </div>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+
+        <div class="mt-8">
+          <p class="text-sm text-ink-700 mb-4">
+            Sumalo a tu paquetote y cierra el pedido por WhatsApp cuando quieras.
+          </p>
+          <AddComboButton
+            client:load
+            combo={{ slug: combo.id, name: data.name, price: data.price, image: comboImage, includes }}
+          />
+        </div>
+      </div>
+    </div>
+
+    {
+      others.length > 0 && (
+        <div class="mt-20">
+          <h2 class="text-xl font-bold text-ink-900">Otros combos que te pueden gustar</h2>
+          <div class="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2">
+            {others.map((c) => (
+              <ComboCard {...c} />
+            ))}
+          </div>
+        </div>
+      )
+    }
+  </section>
+</Layout>
