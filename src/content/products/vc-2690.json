@@ -1,8 +1,8 @@
 {
   "name": "Carro Control Remoto (2096)",
   "price": 90000,
-  "salePrice": null,
-  "discountPercentage": null,
+  "salePrice": 80000,
+  "discountPercentage": 12,
   "category": "Juguetería / Niños",
   "description": "Un vehículo de control remoto con diseño off-road, suspensión, llantas de gran tamaño y estructura robusta, ideal para disfrutar recorridos llenos de aventura",
   "featured": false,

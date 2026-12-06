@@ -1,8 +1,8 @@
 {
   "name": "Carro Control Remoto Con Camara",
   "price": 110000,
-  "salePrice": null,
-  "discountPercentage": null,
+  "salePrice": 100000,
+  "discountPercentage": 10,
   "category": "Juguetería / Niños",
   "description": "Carro a control remoto con cámara HD, graba. Color: negro y blanco. Batería de 7V recargable, medida de 20x13cm, conducción de 4 canales",
   "featured": false,
