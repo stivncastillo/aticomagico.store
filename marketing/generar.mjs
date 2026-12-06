@@ -10,8 +10,9 @@
 //   productos, categoria, filtro, buscar, precioMin, precioMax, incluirAgotados,
 //   orden, limite, titulo, subtitulo, sinPortada, tituloPost, carpeta, tema, colores
 //
-// Colores de la portada: "tema" (paletas en config.json → temas) y/o "colores" para cambiar uno puntual.
-//   npm run publicacion semana -- --temas   → genera la portada en todos los temas para escoger
+// Colores: "tema" (paletas en config.json → temas) pinta la portada, los textos de los posts y la franja de abajo;
+// "colores" cambia uno puntual. El fondo de los posts es siempre blanco.
+//   npm run publicacion semana -- --temas   → genera portada + un post de muestra en todos los temas
 //
 // Para pruebas rápidas, las mismas opciones existen por consola y le ganan al JSON:
 //   --ids a,b  --categoria a,b  --filtro semana|nuevo|oferta|destacado  --buscar texto
@@ -141,18 +142,40 @@ const opt = {
   verTemas: !!cli.temas,
 };
 
-// ---------- colores de la portada ----------
+// ---------- colores (tema) ----------
 const TEMAS = config.temas || {};
-const CLAVES_COLOR = ["fondo", "fondoAbajo", "titulo", "subtitulo", "circulo", "pie", "pieTexto", "pieAcento"];
+const CLAVES_COLOR = [
+  // portada
+  "fondo", "fondoAbajo", "titulo", "subtitulo", "circulo",
+  // franja de abajo (portada y posts)
+  "pie", "pieTexto", "pieAcento",
+  // posts de producto (el fondo siempre es blanco; esto pinta textos y marco)
+  "postTitulo", "postMarco", "postCategoria", "postNombre", "postPrecio",
+];
+// Si un tema no define los colores de los posts, quedan como el diseño original
+const POST_POR_DEFECTO = {
+  postTitulo: "#2E1065", postMarco: "#2E1065",
+  postCategoria: "#FFB57F", postNombre: "#2E1065", postPrecio: "#FF9D50",
+};
 const esColor = (v) => typeof v === "string" && /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(v.trim());
 
-function coloresPortada(tema, extra = {}) {
+// Contraste contra el blanco (fórmula WCAG). Por debajo de 1.6 un texto casi no se ve sobre el post.
+function contrasteConBlanco(hex) {
+  let h = hex.trim().replace("#", "");
+  if (h.length === 3) h = h.split("").map((c) => c + c).join("");
+  const [r, g, b] = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) / 255)
+    .map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+  return 1.05 / (0.2126 * r + 0.7152 * g + 0.0722 * b + 0.05);
+}
+const CONTRASTE_MINIMO = 1.6;
+
+function coloresTema(tema, extra = {}) {
   const base = TEMAS[tema];
   if (!base) {
     console.error(`El tema "${tema}" no existe. Temas: ${Object.keys(TEMAS).join(", ")} (están en config.json → temas)`);
     process.exit(1);
   }
-  const res = { ...base };
+  const res = { ...POST_POR_DEFECTO, ...base };
   for (const [k, v] of Object.entries(extra)) {
     if (!CLAVES_COLOR.includes(k)) {
       console.warn(`⚠ "colores.${k}" no existe (se ignora). Claves de color: ${CLAVES_COLOR.join(", ")}`);
@@ -164,7 +187,14 @@ function coloresPortada(tema, extra = {}) {
     }
     res[k] = v.trim();
   }
-  res.fondoAbajo ||= res.fondo; // sin fondoAbajo = fondo plano
+  res.fondoAbajo ||= res.fondo; // sin "fondoAbajo" = fondo plano
+  // nada de textos blancos (o casi) sobre el fondo blanco de los posts
+  for (const k of ["postTitulo", "postMarco", "postCategoria", "postNombre", "postPrecio"]) {
+    if (contrasteConBlanco(res[k]) < CONTRASTE_MINIMO) {
+      console.warn(`⚠ tema "${tema}": ${k} ${res[k]} casi no se ve sobre el fondo blanco del post; se usa ${POST_POR_DEFECTO[k]}`);
+      res[k] = POST_POR_DEFECTO[k];
+    }
+  }
   return res;
 }
 const MAX_IMAGENES = 20; // límite de Instagram por carrusel
@@ -351,17 +381,17 @@ function tituloPost(p) {
   return config.titulosPost.normal;
 }
 
-function pie() {
-  return h("div", { background: C.violetaOsc, color: C.blanco, height: 110, alignItems: "center", justifyContent: "space-between", padding: "0 60px" },
+function pie(K) {
+  return h("div", { background: K.pie, color: K.pieTexto, height: 110, alignItems: "center", justifyContent: "space-between", padding: "0 60px" },
     h("div", { alignItems: "center", gap: 14 },
-      h("div", { fontSize: 20, fontFamily: DISPLAY, color: C.naranja }, "WHATSAPP"),
+      h("div", { fontSize: 20, fontFamily: DISPLAY, color: K.pieAcento }, "WHATSAPP"),
       h("div", { fontSize: 32, fontFamily: DISPLAY }, whatsapp),
     ),
-    h("div", { fontSize: 26, fontWeight: 700, color: C.naranja }, dominio),
+    h("div", { fontSize: 26, fontWeight: 700, color: K.pieAcento }, dominio),
   );
 }
 
-function post({ p, foto, fondo, logo }) {
+function post({ p, foto, fondo, logo, colores: K }) {
   const oferta = p.salePrice && p.salePrice < p.price;
   const nombreSize = p.name.length > 34 ? 44 : p.name.length > 26 ? 50 : 64;
 
@@ -369,13 +399,13 @@ function post({ p, foto, fondo, logo }) {
     h("div", { justifyContent: "space-between", alignItems: "center", padding: "36px 60px 0" },
       h("div", { flexDirection: "column", lineHeight: 0.95 },
         ...((ls) => ls.map((l) =>
-          h("div", { fontSize: tamanoQueCabe(ls, 76, 760), fontFamily: DISPLAY, color: C.violetaOsc, letterSpacing: -2, textTransform: "uppercase" }, l)))(tituloPost(p).split("\n")),
+          h("div", { fontSize: tamanoQueCabe(ls, 76, 760), fontFamily: DISPLAY, color: K.postTitulo, letterSpacing: -2, textTransform: "uppercase" }, l)))(tituloPost(p).split("\n")),
       ),
       logo,
     ),
     h("div", {
       margin: "34px 60px 0", height: 690, background: C.blanco,
-      boxShadow: `16px 16px 0 ${C.violetaOsc}`, border: `5px solid ${C.violetaOsc}`,
+      boxShadow: `16px 16px 0 ${K.postMarco}`, border: `5px solid ${K.postMarco}`,
       alignItems: "center", justifyContent: "center", position: "relative", overflow: "hidden",
     },
       fondo && img(fondo, { position: "absolute", top: 0, left: 0, width: "100%", height: "100%" }),
@@ -384,14 +414,14 @@ function post({ p, foto, fondo, logo }) {
       ),
     ),
     h("div", { flexDirection: "column", padding: "40px 60px 0", flexGrow: 1 },
-      h("div", { fontSize: 26, fontFamily: "Poppins", color: C.naranja400, textTransform: "uppercase", letterSpacing: 3 }, p.category),
-      h("div", { fontSize: nombreSize, fontFamily: DISPLAY, color: C.violetaOsc, lineHeight: 1.05, marginTop: 6, letterSpacing: -1 }, p.name),
+      h("div", { fontSize: 26, fontFamily: "Poppins", color: K.postCategoria, textTransform: "uppercase", letterSpacing: 3 }, p.category),
+      h("div", { fontSize: nombreSize, fontFamily: DISPLAY, color: K.postNombre, lineHeight: 1.05, marginTop: 6, letterSpacing: -1 }, p.name),
       h("div", { alignItems: "flex-end", gap: 26, marginTop: 18 },
-        h("div", { fontSize: 96, fontFamily: DISPLAY, color: C.naranja, letterSpacing: -2, lineHeight: 1 }, cop(oferta ? p.salePrice : p.price)),
-        oferta && h("div", { fontSize: 42, fontFamily: "Poppins", color: C.naranja400, textDecoration: "line-through", marginBottom: 8 }, cop(p.price)),
+        h("div", { fontSize: 96, fontFamily: DISPLAY, color: K.postPrecio, letterSpacing: -2, lineHeight: 1 }, cop(oferta ? p.salePrice : p.price)),
+        oferta && h("div", { fontSize: 42, fontFamily: "Poppins", color: K.postCategoria, textDecoration: "line-through", marginBottom: 8 }, cop(p.price)),
       ),
     ),
-    pie(),
+    pie(K),
   );
 }
 
@@ -454,8 +484,21 @@ if (opt.verTemas) {
   const dirTemas = path.join(AQUI, "salida", `${fechaT}-${nombrePreset || "portada"}-temas`);
   fs.rmSync(dirTemas, { recursive: true, force: true });
   fs.mkdirSync(dirTemas, { recursive: true });
+  // un post de muestra con el primer producto de la publicación
+  const muestra = seleccionar(leerCatalogo())[0];
+  let datosMuestra = null;
+  if (muestra) {
+    try {
+      const buf = await bufferImagen(muestra.image);
+      datosMuestra = { foto: await dataUri(buf), fondo: (await fondoEsBlanco(buf)) ? null : await fondoDifuso(buf, 950, 680), logo: await logoNode() };
+    } catch (e) {
+      console.warn(`⚠ no se pudo preparar el post de muestra (${e.message}); solo se generan portadas`);
+    }
+  }
   for (const t of Object.keys(TEMAS)) {
-    await render(await portada({ titulo: lineas(opt.titulo), subtitulo: opt.subtitulo, colores: coloresPortada(t, opt.colores) }), path.join(dirTemas, `${t}.png`));
+    const K = coloresTema(t, opt.colores);
+    await render(await portada({ titulo: lineas(opt.titulo), subtitulo: opt.subtitulo, colores: K }), path.join(dirTemas, `${t}-1-portada.png`));
+    if (datosMuestra) await render(post({ p: muestra, ...datosMuestra, colores: K }), path.join(dirTemas, `${t}-2-post.png`));
   }
   console.log(`\nEscoge uno y ponlo en el JSON, por ejemplo:  "tema": "${Object.keys(TEMAS)[1] || Object.keys(TEMAS)[0]}"`);
   process.exit(0);
@@ -475,7 +518,8 @@ const salida = path.join(AQUI, "salida", nombreCarpeta);
 fs.rmSync(salida, { recursive: true, force: true });
 fs.mkdirSync(salida, { recursive: true });
 
-if (opt.conPortada) await render(await portada({ titulo: lineas(opt.titulo), subtitulo: opt.subtitulo, colores: coloresPortada(opt.tema, opt.colores) }), path.join(salida, "00-portada.png"));
+const colores = coloresTema(opt.tema, opt.colores);
+if (opt.conPortada) await render(await portada({ titulo: lineas(opt.titulo), subtitulo: opt.subtitulo, colores }), path.join(salida, "00-portada.png"));
 
 const logo = await logoNode();
 let n = 1;
@@ -484,7 +528,7 @@ for (const p of productos) {
     const buf = await bufferImagen(p.image);
     const foto = await dataUri(buf);
     const fondo = (await fondoEsBlanco(buf)) ? null : await fondoDifuso(buf, 950, 680);
-    await render(post({ p, foto, fondo, logo }), path.join(salida, `${String(n).padStart(2, "0")}-${p.slug}.png`));
+    await render(post({ p, foto, fondo, logo, colores }), path.join(salida, `${String(n).padStart(2, "0")}-${p.slug}.png`));
     n++;
   } catch (e) {
     console.warn(`⚠ ${p.slug} (${p.name}): ${e.message}`);

@@ -17,7 +17,12 @@
       "circulo": "#FFFFFF",
       "pie": "#2E1065",
       "pieTexto": "#FFFFFF",
-      "pieAcento": "#FF9D50"
+      "pieAcento": "#FF9D50",
+      "postTitulo": "#2E1065",
+      "postMarco": "#2E1065",
+      "postCategoria": "#FFB57F",
+      "postNombre": "#2E1065",
+      "postPrecio": "#FF9D50"
     },
     "violeta": {
       "fondo": "#5B21B6",
@@ -27,7 +32,12 @@
       "circulo": "#FFFFFF",
       "pie": "#FF9D50",
       "pieTexto": "#2E1065",
-      "pieAcento": "#FFFFFF"
+      "pieAcento": "#FFFFFF",
+      "postTitulo": "#5B21B6",
+      "postMarco": "#5B21B6",
+      "postCategoria": "#FFB57F",
+      "postNombre": "#2E1065",
+      "postPrecio": "#FF9D50"
     },
     "noche": {
       "fondo": "#1F1147",
@@ -37,7 +47,12 @@
       "circulo": "#FF9D50",
       "pie": "#FF9D50",
       "pieTexto": "#1F1147",
-      "pieAcento": "#FFFFFF"
+      "pieAcento": "#FFFFFF",
+      "postTitulo": "#1F1147",
+      "postMarco": "#1F1147",
+      "postCategoria": "#FFB57F",
+      "postNombre": "#1F1147",
+      "postPrecio": "#FF9D50"
     },
     "crema": {
       "fondo": "#FFF4E6",
@@ -47,7 +62,12 @@
       "circulo": "#FFFFFF",
       "pie": "#2E1065",
       "pieTexto": "#FFFFFF",
-      "pieAcento": "#FF9D50"
+      "pieAcento": "#FF9D50",
+      "postTitulo": "#C2410C",
+      "postMarco": "#C2410C",
+      "postCategoria": "#EA580C",
+      "postNombre": "#2E1065",
+      "postPrecio": "#EA580C"
     },
     "mostaza": {
       "fondo": "#F2B935",
@@ -57,7 +77,12 @@
       "circulo": "#FFFFFF",
       "pie": "#2E1065",
       "pieTexto": "#FFFFFF",
-      "pieAcento": "#F2B935"
+      "pieAcento": "#F2B935",
+      "postTitulo": "#2E1065",
+      "postMarco": "#E09B1A",
+      "postCategoria": "#B7791F",
+      "postNombre": "#2E1065",
+      "postPrecio": "#C27C0E"
     },
     "navidad": {
       "fondo": "#C0392B",
@@ -67,7 +92,12 @@
       "circulo": "#FFF4E6",
       "pie": "#3B0A06",
       "pieTexto": "#FFF4E6",
-      "pieAcento": "#F2B935"
+      "pieAcento": "#F2B935",
+      "postTitulo": "#C0392B",
+      "postMarco": "#C0392B",
+      "postCategoria": "#B7791F",
+      "postNombre": "#8E1B12",
+      "postPrecio": "#C0392B"
     }
   }
 }

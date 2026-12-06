@@ -20,6 +20,7 @@ interface Props {
 
 const PAGE_SIZE = 24;
 const CATEGORY_PARAM = "categoria";
+const QUERY_PARAM = "q";
 
 function computeCategories(products: ProductItem[]): string[] {
   const unique = Array.from(new Set(products.map((p) => p.category)));
@@ -36,8 +37,15 @@ function readCategoryFromUrl(validCategories: string[]): string | null {
   return validCategories.find((c) => c.toLowerCase() === raw.toLowerCase()) ?? null;
 }
 
+// Lee la busqueda desde ?q=... en la URL (si existe) para que un link
+// compartido abra el catalogo ya con el mismo texto buscado.
+function readQueryFromUrl(): string {
+  if (typeof window === "undefined") return "";
+  return new URLSearchParams(window.location.search).get(QUERY_PARAM) ?? "";
+}
+
 export default function ProductFilter({ products }: Props) {
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState<string>(() => readQueryFromUrl());
   const [category, setCategory] = useState<string>(() => {
     const initialCategories = computeCategories(products);
     return readCategoryFromUrl(initialCategories) ?? "Todos";
@@ -70,21 +78,31 @@ export default function ProductFilter({ products }: Props) {
     setPage(1);
   }, [query, category]);
 
-  // Reflejamos la categoria elegida en la URL (?categoria=Hogar) para que se
-  // pueda copiar y compartir el link tal cual - replaceState en vez de
-  // pushState para no llenar el historial de "atras" con cada click en una
-  // pestana. "Todos" es el estado por defecto, asi que lo dejamos sin
-  // parametro para que el link del catalogo general siga siendo limpio.
+  // Reflejamos categoria y busqueda en la URL (?categoria=Hogar&q=termo) para
+  // que se pueda copiar y compartir el link tal cual con los dos filtros
+  // aplicados - replaceState en vez de pushState para no llenar el
+  // historial de "atras" con cada tecla o click. "Todos" y busqueda vacia
+  // son el estado por defecto, asi que se dejan sin parametro para que el
+  // link del catalogo general siga siendo limpio.
   useEffect(() => {
     if (typeof window === "undefined") return;
     const url = new URL(window.location.href);
+
     if (category === "Todos") {
       url.searchParams.delete(CATEGORY_PARAM);
     } else {
       url.searchParams.set(CATEGORY_PARAM, category);
     }
+
+    const trimmedQuery = query.trim();
+    if (trimmedQuery === "") {
+      url.searchParams.delete(QUERY_PARAM);
+    } else {
+      url.searchParams.set(QUERY_PARAM, trimmedQuery);
+    }
+
     window.history.replaceState({}, "", url);
-  }, [category]);
+  }, [category, query]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
 
