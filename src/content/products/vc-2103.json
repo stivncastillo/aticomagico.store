@@ -6,7 +6,7 @@
   "category": "Belleza",
   "description": "Afeitadora, patillera y nariz, recargable",
   "featured": false,
-  "weeklyDeal": false,
+  "weeklyDeal": true,
   "inStock": true,
   "isNew": false,
   "imageAlt": "Afeitadora 3 En 1 595",

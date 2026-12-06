@@ -6,7 +6,7 @@
   "category": "Cocina",
   "description": "Organizador y escurridor de Platos, NO INCLUYE EL ESCURRIDOR DE CUBIERTOS",
   "featured": true,
-  "weeklyDeal": true,
+  "weeklyDeal": false,
   "inStock": true,
   "isNew": false,
   "imageAlt": "Organizador Escurridor De Loza 65cm",
