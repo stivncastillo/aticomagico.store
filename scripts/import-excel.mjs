@@ -9,7 +9,8 @@
  *   2. Vos editas el Excel: precio_venta, categoria, destacado, disponible,
  *      publicar, es_nuevo, lo que quieras.
  *   3. node scripts/import-excel.mjs          -> lee el Excel y crea/actualiza
- *      los productos del sitio en src/content/products/
+ *      los productos del sitio en src/content/products/, y de paso
+ *      despublica los combos que hayan quedado rotos (ver mas abajo).
  *
  * Reglas:
  *   - publicar = FALSE (o vacio para una fila que ya tenia el archivo
@@ -19,6 +20,13 @@
  *     no frena el resto del import.
  *   - precio_venta vacio o 0: se usa precio_mayorista como respaldo (con
  *     advertencia), para no dejar productos con precio $0 publicados.
+ *   - Despues de escribir/despublicar los productos, se revisan todos los
+ *     combos en src/content/combos/*.json: si alguno referencia un
+ *     producto que ya no existe (porque se despublico o se borro del
+ *     proveedor), ese combo se borra tambien ("se despublica"), con un
+ *     aviso. Sin esto, un combo roto frena TODO el build del sitio (los
+ *     combos validan en build que sus productos existan - ver
+ *     content.config.ts / combo.ts).
  *
  * Uso:
  *   node scripts/import-excel.mjs
@@ -35,6 +43,7 @@ const PROJECT_ROOT = path.resolve(__dirname, "..");
 const EXCEL_PATH = path.join(PROJECT_ROOT, "data", "productos-proveedor.xlsx");
 const SHEET_NAME = "Productos";
 const PRODUCTS_DIR = path.join(PROJECT_ROOT, "src", "content", "products");
+const COMBOS_DIR = path.join(PROJECT_ROOT, "src", "content", "combos");
 const PREFIX = "vc-"; // mismo prefijo que usa el scraper para el codigo del proveedor
 
 /**
@@ -93,6 +102,62 @@ function readRows() {
     process.exit(1);
   }
   return XLSX.utils.sheet_to_json(sheet, { defval: "" });
+}
+
+/**
+ * Revisa todos los combos (src/content/combos/*.json) contra los
+ * productos que quedaron publicados despues del import, y borra
+ * ("despublica") los combos que referencian un producto que ya no existe
+ * - si no se hace esto, el build entero del sitio falla apenas un combo
+ * queda con un producto roto (ver reference("products") y
+ * resolveComboItems() en src/lib/combo.ts).
+ *
+ * El id real de un producto en la Content Collection es el nombre del
+ * archivo en minusculas sin ".json" (asi normaliza Astro los ids con el
+ * loader glob()) - por eso se compara todo en minusculas.
+ */
+async function syncCombos(warnings) {
+  if (!fsSync.existsSync(COMBOS_DIR)) {
+    return { removed: 0 };
+  }
+
+  const productFiles = await fs.readdir(PRODUCTS_DIR);
+  const liveProductSlugs = new Set(
+    productFiles
+      .filter((f) => f.endsWith(".json"))
+      .map((f) => f.slice(0, -".json".length).toLowerCase())
+  );
+
+  const comboFiles = (await fs.readdir(COMBOS_DIR)).filter((f) => f.endsWith(".json"));
+  let removed = 0;
+
+  for (const file of comboFiles) {
+    const filepath = path.join(COMBOS_DIR, file);
+    let combo;
+    try {
+      combo = JSON.parse(await fs.readFile(filepath, "utf8"));
+    } catch (err) {
+      warnings.push(`Combo "${file}": no se pudo leer/parsear (${err.message}), se deja tal cual.`);
+      continue;
+    }
+
+    const items = Array.isArray(combo.items) ? combo.items : [];
+    const missing = items
+      .map((item) => item?.product)
+      .filter((slug) => typeof slug === "string")
+      .filter((slug) => !liveProductSlugs.has(slug.toLowerCase()));
+
+    if (missing.length > 0) {
+      await fs.unlink(filepath);
+      removed++;
+      console.log(
+        `  combo despublicado: ${file} ("${combo.name ?? "sin nombre"}") - ` +
+          `referenciaba producto(s) que ya no existen: ${missing.join(", ")}`
+      );
+    }
+  }
+
+  return { removed };
 }
 
 async function main() {
@@ -182,10 +247,13 @@ async function main() {
     written++;
   }
 
+  const { removed: combosRemoved } = await syncCombos(warnings);
+
   console.log("");
   console.log("Import terminado:");
   console.log(`  Escritos/actualizados: ${written}`);
   console.log(`  Despublicados:         ${removed}`);
+  console.log(`  Combos despublicados:  ${combosRemoved}`);
   console.log(`  Saltados:               ${skipped}`);
   if (warnings.length > 0) {
     console.log("");
