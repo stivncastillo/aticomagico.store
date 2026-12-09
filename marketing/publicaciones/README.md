@@ -30,6 +30,8 @@ Todas son opcionales, salvo `titulo` si la publicación lleva portada.
 | `limite` | `10` | Máximo de productos (Instagram admite 20 imágenes contando la portada) |
 | `carpeta` | `"amigo-secreto"` | Carpeta de salida en `salida/` (por defecto `<fecha>-<nombre del archivo>`) |
 
+| `portada` | `"collage"` | Estructura de la portada: `clasica` (por defecto), `grande`, `collage` o `combo`. Ver abajo |
+| `combo` | `"combo-cafetero"` | Toma nombre, precio, productos y envío gratis del combo de la tienda (`src/content/combos/`). Ver abajo |
 | `tema` | `"violeta"` | Paleta de colores de la portada y de los posts. Ver abajo |
 | `colores` | `{ "titulo": "#FFFFFF" }` | Cambia colores puntuales encima del tema |
 
@@ -88,3 +90,42 @@ Para crear un tema nuevo que puedas reusar, cópialo en `config.json` →
 posts quedan con los colores originales. Si pones un color de texto que casi
 no se ve sobre blanco (blanco, crema, amarillo muy claro), el script te avisa
 y usa el original.
+
+## Estructura de la portada
+
+Con `"portada"` escoges cómo se arma la portada (los colores siguen saliendo
+del `tema`):
+
+| `portada` | Cómo se ve | Para qué |
+| --- | --- | --- |
+| `clasica` | Mascota grande en el centro, título y subtítulo | La de siempre (es la que se usa si no pones nada) |
+| `grande` | Solo el título, enorme y alineado a la izquierda, con el subtítulo debajo. Sin mascota ni logo | Anuncios cortos que tienen que leerse de lejos |
+| `collage` | Título arriba con la mascota pequeña, cuadrícula con las fotos de los primeros productos (hasta 4) y el subtítulo abajo | Que se vea de una qué productos trae el carrusel |
+| `combo` | Nombre del combo, fotos de sus productos, "Todo por $X", precio de los productos sueltos tachado, "Ahorras $Y" y "Envío gratis" si aplica | Publicaciones de combos |
+
+En `grande`, el script reparte las palabras del título en las líneas que den
+la letra más grande posible (ignora los `|` del título), así que conviene un
+título corto: 2 a 6 palabras.
+
+Para probar otra estructura sin tocar el JSON: `npm run publicacion semana -- --portada grande`.
+
+## Combos
+
+Los combos se leen de la tienda (`src/content/combos/`), así que no repites
+datos: con esto basta
+
+```json
+{
+  "portada": "combo",
+  "combo": "combo-cafetero",
+  "tema": "naranja"
+}
+```
+
+- **Título:** el nombre del combo, partido en dos líneas. Puedes cambiarlo con `"titulo"`.
+- **Productos del carrusel:** los del combo, cada uno con su post. Puedes cambiarlos con `"productos"`.
+- **Título de los posts:** "Viene en el combo". Puedes cambiarlo con `"tituloPost"`.
+- **"Sueltos":** la suma de los precios de lista, igual que en la página del combo en la tienda. "Ahorras" es la diferencia.
+- **"Envío gratis":** sale si el combo tiene `freeShipping: true`.
+- Si el combo ya se venció o todavía no empieza según sus fechas, el script te avisa.
+- Ya hay una publicación por cada combo: `combo-aguero`, `combo-cafetero`, `combo-cocina`, `combo-motero`, `combo-ninos`.

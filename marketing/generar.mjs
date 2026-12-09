@@ -8,7 +8,11 @@
 //
 // Claves del JSON (todas opcionales; ver publicaciones/README.md):
 //   productos, categoria, filtro, buscar, precioMin, precioMax, incluirAgotados,
-//   orden, limite, titulo, subtitulo, sinPortada, tituloPost, carpeta, tema, colores
+//   orden, limite, titulo, subtitulo, sinPortada, tituloPost, carpeta, tema, colores, portada, combo
+//
+// Estructura de portada ("portada"): clasica (mascota + título), grande (solo el título, enorme y a
+// la izquierda), collage (título + fotos de los productos) o combo (fotos del combo + precio vs. sueltos). Con "combo": "combo-cafetero"
+// se leen nombre, precio, productos y envío gratis de ../src/content/combos/.
 //
 // Colores: "tema" (paletas en config.json → temas) pinta la portada, los textos de los posts y la franja de abajo;
 // "colores" cambia uno puntual. El fondo de los posts es siempre blanco.
@@ -18,7 +22,7 @@
 //   --ids a,b  --categoria a,b  --filtro semana|nuevo|oferta|destacado  --buscar texto
 //   --precio-min N  --precio-max N  --incluir-agotados  --orden descuento|precio|-precio|nombre|aleatorio
 //   --limite N  --titulo "A|B"  --subtitulo "..."  --sin-portada  --titulo-post "A|B"  --nombre carpeta  --listar
-//   --tema nombre  --temas
+//   --tema nombre  --temas  --portada clasica|grande|collage|combo  --combo nombre
 //
 // Salida: salida/<fecha>-<publicación>/00-portada.png, 01-<slug>.png, ...  (la carpeta se limpia en cada corrida)
 import fs from "node:fs";
@@ -33,6 +37,7 @@ const AQUI = path.dirname(fileURLToPath(import.meta.url));
 const RAIZ = path.resolve(AQUI, "..");
 const PRODUCTOS_DIR = path.join(RAIZ, "src/content/products");
 const PUBLICACIONES_DIR = path.join(AQUI, "publicaciones");
+const COMBOS_DIR = path.join(RAIZ, "src/content/combos");
 const CACHE_DIR = path.join(AQUI, ".cache");
 const config = JSON.parse(fs.readFileSync(path.join(AQUI, "config.json"), "utf8"));
 
@@ -64,7 +69,7 @@ const lineas = (t) => String(t).replace(/\\n/g, "\n").replace(/\s*\|\s*/g, "\n")
 
 // ---------- publicaciones ----------
 const CLAVES = ["productos", "ids", "categoria", "filtro", "buscar", "precioMin", "precioMax", "incluirAgotados",
-  "orden", "limite", "titulo", "subtitulo", "portada", "sinPortada", "tituloPost", "carpeta", "tema", "colores"];
+  "orden", "limite", "titulo", "subtitulo", "portada", "sinPortada", "tituloPost", "carpeta", "tema", "colores", "combo"];
 
 function archivosPublicaciones() {
   if (!fs.existsSync(PUBLICACIONES_DIR)) return [];
@@ -113,16 +118,58 @@ function mostrarPublicaciones() {
 }
 
 const nombrePub = cli._[0] || cli.preset || cli.modo;
-const opcionesDeConsola = ["ids", "productos", "categoria", "filtro", "buscar", "precio-min", "precio-max", "titulo"];
+const opcionesDeConsola = ["ids", "productos", "categoria", "filtro", "buscar", "precio-min", "precio-max", "titulo", "combo"];
 if (!nombrePub && !opcionesDeConsola.some((k) => cli[k])) {
   mostrarPublicaciones();
   process.exit(0);
 }
 const { nombre: nombrePreset = null, datos: pub = {} } = nombrePub ? cargarPublicacion(nombrePub) : {};
 
+// ---------- combos (../src/content/combos) ----------
+function cargarCombo(nombre) {
+  const disponibles = fs.existsSync(COMBOS_DIR) ? fs.readdirSync(COMBOS_DIR).filter((f) => f.endsWith(".json")).map((f) => f.replace(/\.json$/, "")) : [];
+  const base = nombre.replace(/\.json$/, "");
+  const slug = [base, `combo-${base}`].find((x) => disponibles.includes(x));
+  if (!slug) {
+    console.error(`No existe el combo "${nombre}" en src/content/combos/. Combos: ${disponibles.join(", ") || "(ninguno)"}`);
+    process.exit(1);
+  }
+  const datos = JSON.parse(fs.readFileSync(path.join(COMBOS_DIR, `${slug}.json`), "utf8"));
+  const hoy = new Date().toLocaleDateString("sv-SE", { timeZone: "America/Bogota" });
+  if (datos.endDate && String(datos.endDate).slice(0, 10) < hoy) console.warn(`⚠ El combo "${datos.name}" se venció el ${datos.endDate} (en la tienda ya no se muestra)`);
+  if (datos.startDate && String(datos.startDate).slice(0, 10) > hoy) console.warn(`⚠ El combo "${datos.name}" empieza el ${datos.startDate} (en la tienda todavía no se muestra)`);
+  return { slug, ...datos, items: (datos.items || []).map((i) => ({ product: i.product, qty: i.qty || 1 })) };
+}
+// Parte un nombre largo en dos líneas parejas ("El Paquetote Cafetero" → "El Paquetote|Cafetero")
+function dosLineas(texto) {
+  if (texto.includes("|") || texto.includes("\n")) return texto;
+  const p = texto.split(" ");
+  if (p.length < 2) return texto;
+  let mejor = null;
+  for (let i = 1; i < p.length; i++) {
+    const a = p.slice(0, i).join(" "), b = p.slice(i).join(" ");
+    const largo = Math.max(a.length, b.length);
+    if (!mejor || largo < mejor.largo) mejor = { largo, t: `${a}|${b}` };
+  }
+  return mejor.t;
+}
+const combo = (cli.combo || pub.combo) ? cargarCombo(cli.combo || pub.combo) : null;
+
+const DISENOS_PORTADA = ["clasica", "grande", "collage", "combo"];
+const disenoPortada = cli.portada || (typeof pub.portada === "string" ? pub.portada : null) || (combo ? "combo" : "clasica");
+if (!DISENOS_PORTADA.includes(disenoPortada)) {
+  console.error(`La portada "${disenoPortada}" no existe. Opciones: ${DISENOS_PORTADA.join(", ")}`);
+  process.exit(1);
+}
+if (disenoPortada === "combo" && !combo) {
+  console.error('La portada "combo" necesita saber qué combo es: agrega "combo": "combo-cafetero" (o el que sea) al JSON.');
+  process.exit(1);
+}
+const portadaObj = typeof pub.portada === "object" && pub.portada ? pub.portada : {};
+
 // El JSON da los valores; lo que pases por consola manda
 const opt = {
-  ids: lista(cli.ids || cli.productos) || lista(pub.productos ?? pub.ids),
+  ids: lista(cli.ids || cli.productos) || lista(pub.productos ?? pub.ids) || (combo ? combo.items.map((i) => i.product) : undefined),
   categorias: lista(cli.categoria) || lista(pub.categoria) || [],
   filtros: lista(cli.filtro) || lista(pub.filtro) || [],
   buscar: cli.buscar || pub.buscar,
@@ -131,9 +178,9 @@ const opt = {
   incluirAgotados: cli["incluir-agotados"] || pub.incluirAgotados || false,
   orden: cli.orden || pub.orden,
   limite: cli.limite != null ? Number(cli.limite) : pub.limite,
-  titulo: cli.titulo ?? pub.titulo ?? pub.portada?.titulo,
-  subtitulo: cli.subtitulo ?? pub.subtitulo ?? pub.portada?.subtitulo ?? "",
-  tituloPost: cli["titulo-post"] ?? pub.tituloPost,
+  titulo: cli.titulo ?? pub.titulo ?? portadaObj.titulo ?? (combo ? dosLineas(combo.name) : undefined),
+  subtitulo: cli.subtitulo ?? pub.subtitulo ?? portadaObj.subtitulo ?? "",
+  tituloPost: cli["titulo-post"] ?? pub.tituloPost ?? (combo ? config.titulosPost?.combo || "Viene en|el combo" : undefined),
   conPortada: !(cli["sin-portada"] || pub.sinPortada),
   listar: !!cli.listar,
   carpeta: cli.nombre || pub.carpeta,
@@ -262,7 +309,7 @@ function seleccionar(todos) {
   if (opt.ids) {
     // ids: la lista y el orden los defines tú; los demás filtros no aplican
     res = opt.ids.map((id) => (id.startsWith("vc-") ? id : `vc-${id}`)).map((slug) => {
-      const p = todos.find((x) => x.slug === slug);
+      const p = todos.find((x) => x.slug.toLowerCase() === slug.toLowerCase());
       if (!p) console.warn(`⚠ No existe el producto ${slug}, se salta`);
       else if (p.inStock === false) console.warn(`⚠ ${slug} (${p.name}) está agotado, igual se incluye porque lo pediste`);
       return p;
@@ -452,6 +499,168 @@ async function portada({ titulo, subtitulo, colores: K }) {
   );
 }
 
+// Pie de las portadas (igual en las tres estructuras)
+function piePortada(K) {
+  return h("div", { width: "100%", background: K.pie, height: 110, alignItems: "center", justifyContent: "center", gap: 24, flexShrink: 0 },
+    h("div", { fontSize: 30, fontFamily: DISPLAY, color: K.pieTexto }, "DESLIZA"),
+    h("div", { fontSize: 30, fontFamily: DISPLAY, color: K.pieAcento }, "→"),
+    h("div", { fontSize: 28, fontWeight: 700, color: K.pieAcento, marginLeft: 24 }, dominio),
+  );
+}
+
+// Cuadrícula de fotos (1 a 4) en cajas blancas con borde y sombra dura
+function cuadricula(fotos, ancho, alto, K) {
+  const G = 26; // separación
+  const caja = (f, w, hh) => h("div", {
+    width: w, height: hh, background: C.blanco, border: `5px solid ${K.pie}`, boxShadow: `12px 12px 0 ${K.pie}`,
+    alignItems: "center", justifyContent: "center", overflow: "hidden", flexShrink: 0,
+  }, ((esc) => img(f.src, { width: Math.round(f.w * esc), height: Math.round(f.h * esc) }))(Math.min((w - 30) / f.w, (hh - 30) / f.h)));
+  const fs4 = fotos.slice(0, 4);
+  if (fs4.length === 1) return caja(fs4[0], ancho, alto);
+  if (fs4.length === 2) return h("div", { gap: G }, caja(fs4[0], (ancho - G) / 2, alto), caja(fs4[1], (ancho - G) / 2, alto));
+  if (fs4.length === 3) {
+    const izq = Math.round((ancho - G) * 0.6), der = ancho - G - izq, mitad = (alto - G) / 2;
+    return h("div", { gap: G },
+      caja(fs4[0], izq, alto),
+      h("div", { flexDirection: "column", gap: G }, caja(fs4[1], der, mitad), caja(fs4[2], der, mitad)),
+    );
+  }
+  const w2 = (ancho - G) / 2, h2 = (alto - G) / 2;
+  return h("div", { flexDirection: "column", gap: G },
+    h("div", { gap: G }, caja(fs4[0], w2, h2), caja(fs4[1], w2, h2)),
+    h("div", { gap: G }, caja(fs4[2], w2, h2), caja(fs4[3], w2, h2)),
+  );
+}
+
+// Encabezado de collage/combo: título a la izquierda, mascota en círculo a la derecha
+async function encabezadoPortada(titulo, K) {
+  const m = await dataUri(path.join(AQUI, "assets/mascota.png"), 600);
+  const ls = titulo.split("\n");
+  return h("div", { justifyContent: "space-between", alignItems: "center", padding: "50px 60px 0" },
+    h("div", { flexDirection: "column", lineHeight: 1 },
+      ...ls.map((l) => h("div", { fontSize: tamanoQueCabe(ls, 92, 740), fontFamily: DISPLAY, color: K.titulo, letterSpacing: -2, textTransform: "uppercase" }, l)),
+    ),
+    h("div", { width: 170, height: 170, borderRadius: 999, background: K.circulo, alignItems: "center", justifyContent: "center", flexShrink: 0 },
+      img(m.src, { width: 116, height: Math.round((m.h / m.w) * 116), marginLeft: 8 }),
+    ),
+  );
+}
+
+const fondoPortada = (K) => `linear-gradient(180deg, ${K.fondo} 0%, ${K.fondo} 50%, ${K.fondoAbajo} 100%)`;
+
+async function portadaCollage({ titulo, subtitulo, colores: K, fotos }) {
+  return h("div", { width: W, height: H, flexDirection: "column", fontFamily: "Poppins", backgroundImage: fondoPortada(K) },
+    await encabezadoPortada(titulo, K),
+    h("div", { padding: "44px 60px 0" }, cuadricula(fotos, 948, subtitulo ? 720 : 830, K)),
+    h("div", { flexGrow: 1, alignItems: "center", justifyContent: "center", padding: "0 80px" },
+      subtitulo && h("div", { fontSize: 36, fontWeight: 500, color: K.subtitulo, textAlign: "center", lineHeight: 1.3, justifyContent: "center" },
+        subtitulo.replace(/ (\S+)$/, "\u00A0$1")),
+    ),
+    piePortada(K),
+  );
+}
+
+async function portadaCombo({ titulo, colores: K, fotos, combo, productos }) {
+  // "sueltos" = suma de precios de lista, igual que getComboLoosePrice() en la tienda
+  const sueltos = combo.items.reduce((suma, it) => {
+    const p = productos.find((x) => x.slug.toLowerCase() === it.product.toLowerCase());
+    return suma + (p ? p.price * it.qty : 0);
+  }, 0);
+  const ahorro = sueltos - combo.price;
+  const pastilla = (texto) => h("div", {
+    background: K.pie, color: K.pieTexto, fontSize: 26, fontFamily: DISPLAY, padding: "10px 24px", borderRadius: 999, letterSpacing: 1,
+  }, texto);
+  return h("div", { width: W, height: H, flexDirection: "column", fontFamily: "Poppins", backgroundImage: fondoPortada(K) },
+    await encabezadoPortada(titulo, K),
+    h("div", { padding: "40px 60px 0" }, cuadricula(fotos, 948, 600, K)),
+    h("div", { flexDirection: "column", flexGrow: 1, justifyContent: "center", padding: "0 60px" },
+      h("div", { fontSize: 24, fontFamily: DISPLAY, color: K.subtitulo, letterSpacing: 3, textTransform: "uppercase" }, "Todo por"),
+      h("div", { alignItems: "flex-end", gap: 24 },
+        h("div", { fontSize: 112, fontFamily: DISPLAY, color: K.titulo, letterSpacing: -3, lineHeight: 1 }, cop(combo.price)),
+        ahorro > 0 && h("div", { flexDirection: "column", marginBottom: 10 },
+          h("div", { fontSize: 22, fontWeight: 700, color: K.subtitulo, textTransform: "uppercase", letterSpacing: 2 }, "Sueltos"),
+          h("div", { fontSize: 40, fontFamily: DISPLAY, color: K.subtitulo, textDecoration: "line-through" }, cop(sueltos)),
+        ),
+      ),
+      (ahorro > 0 || combo.freeShipping) && h("div", { gap: 16, marginTop: 20 },
+        ahorro > 0 && pastilla(`AHORRAS ${cop(ahorro)}`),
+        combo.freeShipping && pastilla("ENVÍO GRATIS"),
+      ),
+    ),
+    piePortada(K),
+  );
+}
+
+// Reparte las palabras del título en las líneas que den la letra más grande posible
+// (ancho útil 960px, alto máx. del bloque ~800px, letra máx. 240px)
+function repartirParaGrande(titulo) {
+  const palabras = titulo.replace(/\n/g, " ").split(/\s+/).filter(Boolean);
+  const tamPara = (ls) => Math.min(tamanoQueCabe(ls, 240, 960), Math.floor(800 / (ls.length * 0.92)));
+  let mejor = { ls: [palabras.join(" ")], tam: tamPara([palabras.join(" ")]) };
+  // prueba de 2 a 5 líneas, partiendo para que la línea más larga sea lo más corta posible
+  for (let k = 2; k <= Math.min(5, palabras.length); k++) {
+    const memo = new Map();
+    const partir = (i, quedan) => { // devuelve { max, ls } para palabras[i..] en `quedan` líneas
+      const clave = `${i}-${quedan}`;
+      if (memo.has(clave)) return memo.get(clave);
+      let res;
+      if (quedan === 1) {
+        const l = palabras.slice(i).join(" ");
+        res = { max: l.length, ls: [l] };
+      } else {
+        res = { max: Infinity, ls: [] };
+        for (let j = i + 1; j <= palabras.length - quedan + 1; j++) {
+          const l = palabras.slice(i, j).join(" ");
+          const resto = partir(j, quedan - 1);
+          const max = Math.max(l.length, resto.max);
+          if (max < res.max) res = { max, ls: [l, ...resto.ls] };
+        }
+      }
+      memo.set(clave, res);
+      return res;
+    };
+    const ls = partir(0, k).ls;
+    const tam = tamPara(ls);
+    if (tam > mejor.tam) mejor = { ls, tam };
+  }
+  return mejor;
+}
+
+// Solo el título, enorme y alineado a la izquierda; sin mascota ni logo
+function portadaGrande({ titulo, subtitulo, colores: K }) {
+  const { ls, tam } = repartirParaGrande(titulo);
+  return h("div", { width: W, height: H, flexDirection: "column", fontFamily: "Poppins", backgroundImage: fondoPortada(K) },
+    h("div", { flexDirection: "column", justifyContent: "center", flexGrow: 1, padding: "0 60px" },
+      h("div", { flexDirection: "column", lineHeight: 0.92 },
+        ...ls.map((l) => h("div", { fontSize: tam, fontFamily: DISPLAY, color: K.titulo, letterSpacing: -4, textTransform: "uppercase" }, l)),
+      ),
+      subtitulo && h("div", { fontSize: 40, fontWeight: 500, color: K.subtitulo, lineHeight: 1.3, marginTop: 44, maxWidth: 880 },
+        subtitulo.replace(/ (\S+)$/, "\u00A0$1")),
+    ),
+    piePortada(K),
+  );
+}
+
+// Elige la estructura de portada
+async function hacerPortada({ diseno, titulo, subtitulo, colores, productos }) {
+  if (diseno === "clasica") return portada({ titulo, subtitulo, colores });
+  if (diseno === "grande") return portadaGrande({ titulo, subtitulo, colores });
+  const fotos = [];
+  for (const p of productos.slice(0, 4)) {
+    try {
+      fotos.push(await dataUri(await bufferImagen(p.image), 900));
+    } catch (e) {
+      console.warn(`⚠ portada: no se pudo cargar la foto de ${p.slug} (${e.message})`);
+    }
+  }
+  if (!fotos.length) {
+    console.warn("⚠ portada: sin fotos, se usa la portada clásica");
+    return portada({ titulo, subtitulo, colores });
+  }
+  if (diseno === "collage") return portadaCollage({ titulo, subtitulo, colores, fotos });
+  return portadaCombo({ titulo, colores, fotos, combo, productos });
+}
+
 // ---------- main ----------
 async function render(node, out) {
   const svg = await satori(node, { width: W, height: H, fonts });
@@ -466,7 +675,7 @@ if (!productos.length) {
 }
 
 if (opt.listar) {
-  console.log(`${productos.length} producto(s)${nombrePreset ? ` — publicaciones/${nombrePreset}.json` : ""}:\n`);
+  console.log(`${productos.length} producto(s)${nombrePreset ? ` — publicaciones/${nombrePreset}.json` : ""} — portada "${disenoPortada}"${combo ? ` — combo "${combo.name}" a ${cop(combo.price)}` : ""}:\n`);
   for (const p of productos) {
     const oferta = descuento(p) > 0 ? `  (antes ${cop(p.price)})` : "";
     console.log(`  ${p.slug.padEnd(16)} ${p.name.slice(0, 40).padEnd(41)} ${String(p.category).padEnd(20)} ${cop(precioFinal(p)).padStart(9)}${oferta}`);
@@ -497,7 +706,7 @@ if (opt.verTemas) {
   }
   for (const t of Object.keys(TEMAS)) {
     const K = coloresTema(t, opt.colores);
-    await render(await portada({ titulo: lineas(opt.titulo), subtitulo: opt.subtitulo, colores: K }), path.join(dirTemas, `${t}-1-portada.png`));
+    await render(await hacerPortada({ diseno: disenoPortada, titulo: lineas(opt.titulo), subtitulo: opt.subtitulo, colores: K, productos }), path.join(dirTemas, `${t}-1-portada.png`));
     if (datosMuestra) await render(post({ p: muestra, ...datosMuestra, colores: K }), path.join(dirTemas, `${t}-2-post.png`));
   }
   console.log(`\nEscoge uno y ponlo en el JSON, por ejemplo:  "tema": "${Object.keys(TEMAS)[1] || Object.keys(TEMAS)[0]}"`);
@@ -519,7 +728,7 @@ fs.rmSync(salida, { recursive: true, force: true });
 fs.mkdirSync(salida, { recursive: true });
 
 const colores = coloresTema(opt.tema, opt.colores);
-if (opt.conPortada) await render(await portada({ titulo: lineas(opt.titulo), subtitulo: opt.subtitulo, colores }), path.join(salida, "00-portada.png"));
+if (opt.conPortada) await render(await hacerPortada({ diseno: disenoPortada, titulo: lineas(opt.titulo), subtitulo: opt.subtitulo, colores, productos }), path.join(salida, "00-portada.png"));
 
 const logo = await logoNode();
 let n = 1;

@@ -1,6 +1,9 @@
 {
   "titulo": "Productos|de la semana",
   "subtitulo": "Conoce los productos que estamos promocionando esta semana en El Paquetote",
-  "tema": "naranja",
-  "filtro": "semana"
+  "tituloPost": "Oferta Semana Diciembre",
+  "tema": "violeta",
+  "filtro": "semana",
+  "orden": "precio",
+  "limite": 18
 }
