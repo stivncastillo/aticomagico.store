@@ -1,10 +1,10 @@
 {
   "name": "Alcancia Cajero Automatico",
   "price": 128000,
-  "salePrice": null,
-  "discountPercentage": null,
+  "salePrice": 99000,
+  "discountPercentage": 23,
   "category": "Juguetería / Niños",
-  "description": "JUGUETE ALCANCIA CAJERO AUTOMATICO",
+  "description": "🏧 Alcancía Cajero Automático con Clave para Niños 💰\nLa forma más divertida de enseñarles a ahorrar: funciona como un cajero de verdad, con clave secreta para proteger sus ahorros. ¡Un regalo que les encanta y les deja una buena enseñanza! 🎁\n✨ Características:\n• Teclado para crear su propia clave\n• Ranura para monedas y billetes\n• Pantalla y sonidos como un cajero real\n• Puerta con seguro para guardar el dinero\n🎨 Hay varios colores disponibles, ¡alguno le quedará perfecto en su cuarto!\nNECESITA PILAS AAA. NO VIENEN INCLUIDAS",
   "featured": false,
   "weeklyDeal": false,
   "inStock": true,
