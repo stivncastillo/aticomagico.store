@@ -103,7 +103,7 @@ del `tema`):
 | `collage` | Título arriba con la mascota pequeña, cuadrícula con las fotos de los primeros productos (hasta 4) y el subtítulo abajo | Que se vea de una qué productos trae el carrusel |
 | `combo` | Nombre del combo, fotos de sus productos, "Todo por $X", precio de los productos sueltos tachado, "Ahorras $Y" y "Envío gratis" si aplica | Publicaciones de combos |
 
-En `grande`, el script reparte las palabras del título en las líneas que den
+En ``, el script reparte las palabras del título en las líneas que den
 la letra más grande posible (ignora los `|` del título), así que conviene un
 título corto: 2 a 6 palabras.
 
@@ -129,3 +129,4 @@ datos: con esto basta
 - **"Envío gratis":** sale si el combo tiene `freeShipping: true`.
 - Si el combo ya se venció o todavía no empieza según sus fechas, el script te avisa.
 - Ya hay una publicación por cada combo: `combo-aguero`, `combo-cafetero`, `combo-cocina`, `combo-motero`, `combo-ninos`.
+grande
