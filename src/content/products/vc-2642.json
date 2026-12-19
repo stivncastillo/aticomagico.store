@@ -1,8 +1,8 @@
 {
   "name": "Soporte Cepillo Ngtv-114",
-  "price": 29000,
-  "salePrice": null,
-  "discountPercentage": null,
+  "price": 32000,
+  "salePrice": 25000,
+  "discountPercentage": 22,
   "category": "Hogar",
   "description": "Dispensador de crema, soporte de cepillo con esterilizador",
   "featured": false,

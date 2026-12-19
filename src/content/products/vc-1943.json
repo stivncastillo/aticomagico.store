@@ -1,8 +1,8 @@
 {
   "name": "Toldillo Plegable",
-  "price": 45000,
-  "salePrice": null,
-  "discountPercentage": null,
+  "price": 55000,
+  "salePrice": 45000,
+  "discountPercentage": 19,
   "category": "Hogar",
   "description": "Toldillo plegable con base a los laterales, medida de 1.80x1.35x80cm",
   "featured": false,

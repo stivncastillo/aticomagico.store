@@ -1,8 +1,8 @@
 {
   "name": "Maleta Set De Belleza M-633",
   "price": 92000,
-  "salePrice": null,
-  "discountPercentage": null,
+  "salePrice": 88000,
+  "discountPercentage": 5,
   "category": "Juguetería / Niños",
   "description": "Maleta de maquillaje para niñas tres niveles con sombras, brillos, labiales, brochas, uñas, pulsera limas y más",
   "featured": false,

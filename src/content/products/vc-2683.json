@@ -1,8 +1,8 @@
 {
   "name": "Camion Con Carritos De Construccion 239",
-  "price": 70000,
-  "salePrice": null,
-  "discountPercentage": null,
+  "price": 80000,
+  "salePrice": 70000,
+  "discountPercentage": 13,
   "category": "Juguetería / Niños",
   "description": "Camion transportador de mini carritos para construcción, incluye 6 mini vehículos de construcción, maletín para transportar los carritos, diferentes modelos de maquinaria, recomendado para niños mayores de 3 años",
   "featured": false,
