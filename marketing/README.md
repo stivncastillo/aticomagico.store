@@ -65,6 +65,21 @@ en la portada. Después van las fotos del catálogo (`images`).
 El WhatsApp (de `PUBLIC_WHATSAPP_NUMBER` en `../.env`) sale en una franja
 al pie de la portada y en una píldora pequeña en las demás fotos.
 
+## Otro número de WhatsApp
+
+Por defecto las imágenes llevan el WhatsApp de `PUBLIC_WHATSAPP_NUMBER` en
+`../.env`. Si una publicación necesita otro número, pásalo con `--whatsapp`
+(solo cambia en esa corrida; el `.env` no se toca):
+
+```bash
+npm run publicacion semana -- --whatsapp 3001234567
+npm run marketplace -- 2638 --whatsapp 3001234567
+```
+
+Acepta el número como lo escribas (`3001234567`, `"300 123 4567"`,
+`+573001234567`) y lo muestra como `300 123 4567`. Si no tiene 10 dígitos,
+el script te avisa y no genera nada. `--wp` funciona igual.
+
 ## De dónde sale cada dato
 
 | En el post            | Viene de                                              |
@@ -73,7 +88,7 @@ al pie de la portada y en una píldora pequeña en las demás fotos.
 | Precio / tachado      | `salePrice` (si es menor que `price`) y `price`       |
 | Foto                  | `image` (se descarga y se guarda en `.cache/`)        |
 | Título del post       | `tituloPost` del JSON, o si no: `isNew` → "¡Producto nuevo!", con oferta → "¡Oferta de la semana!", si no → "¡Top de la semana!" |
-| WhatsApp              | `PUBLIC_WHATSAPP_NUMBER` de `../.env`                 |
+| WhatsApp              | `--whatsapp` si lo pasas; si no, `PUBLIC_WHATSAPP_NUMBER` de `../.env` |
 | Dominio, títulos automáticos de los posts, texto de Marketplace | `config.json` |
 
 - Si la foto ya tiene fondo blanco se deja limpia; si tiene fondo propio, los

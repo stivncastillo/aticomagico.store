@@ -23,6 +23,7 @@
 //   --precio-min N  --precio-max N  --incluir-agotados  --orden descuento|precio|-precio|nombre|aleatorio
 //   --limite N  --titulo "A|B"  --subtitulo "..."  --sin-portada  --titulo-post "A|B"  --nombre carpeta  --listar
 //   --tema nombre  --temas  --portada clasica|grande|collage|combo  --combo nombre
+//   --whatsapp 3001234567   usa ese número en vez del de ../.env (solo en esta corrida)
 //
 // Salida: salida/<fecha>-<publicación>/00-portada.png, 01-<slug>.png, ...  (la carpeta se limpia en cada corrida)
 import fs from "node:fs";
@@ -262,7 +263,14 @@ function formatearWhatsapp(num = "") {
   const local = num.replace(/\D/g, "").replace(/^57/, "");
   return local.length === 10 ? `${local.slice(0, 3)} ${local.slice(3, 6)} ${local.slice(6)}` : local;
 }
-const whatsapp = formatearWhatsapp(env.PUBLIC_WHATSAPP_NUMBER);
+// --whatsapp 3001234567 (o --wp) cambia el número solo en esta corrida; si no, el de ../.env
+const wpConsola = cli.whatsapp ?? cli.wp;
+if (wpConsola !== undefined && formatearWhatsapp(String(wpConsola)).replace(/\D/g, "").length !== 10) {
+  console.error(`El WhatsApp "${wpConsola}" no parece un celular colombiano de 10 dígitos (ej: 3001234567 o +57 300 123 4567).`);
+  process.exit(1);
+}
+const whatsapp = formatearWhatsapp(wpConsola !== undefined ? String(wpConsola) : env.PUBLIC_WHATSAPP_NUMBER);
+if (wpConsola !== undefined) console.log(`WhatsApp personalizado para esta corrida: ${whatsapp}`);
 const dominio = config.dominio;
 
 // ---------- selección de productos ----------

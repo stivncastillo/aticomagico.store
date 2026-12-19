@@ -4,6 +4,7 @@
 // Uso:
 //   npm run marketplace -- vc-2638
 //   npm run marketplace -- 2638 2340        (el "vc-" es opcional)
+//   npm run marketplace -- 2638 --whatsapp 3001234567   (otro número solo en esta corrida)
 //
 // Fotos que entran, en este orden (máximo 10, el límite de Marketplace):
 //   1. Las que pongas en extras/<id>/  (ordenadas por nombre: 1.jpg, 2.jpg...)
@@ -31,13 +32,47 @@ const TEXTO_PEDIDOS = (config.marketplace?.textoPedidos || "").trim();
 const S = 1080; // lado del cuadrado
 const EXT_IMG = /\.(jpe?g|png|webp|avif)$/i;
 
-// WhatsApp desde ../.env (573023798525 → "302 379 8525")
+// Argumentos: ids de productos + opcional --whatsapp 3001234567 (o --wp, o --whatsapp=...)
+const argsCrudos = process.argv.slice(2);
+let wpConsola;
+const argsIds = [];
+for (let i = 0; i < argsCrudos.length; i++) {
+  const t = argsCrudos[i];
+  const m = t.match(/^--(whatsapp|wp)(?:=(.*))?$/s);
+  if (m) {
+    wpConsola = m[2] ?? argsCrudos[++i];
+    if (wpConsola === undefined) {
+      console.error("Falta el número después de --whatsapp");
+      process.exit(1);
+    }
+  } else if (t.startsWith("--")) {
+    console.error(`No conozco la opción ${t}. Uso: npm run marketplace -- vc-2638 [--whatsapp 3001234567]`);
+    process.exit(1);
+  } else {
+    argsIds.push(t);
+  }
+}
+
+// 573023798525 → "302 379 8525"
+const formatearWhatsapp = (num = "") => {
+  const local = String(num).replace(/\D/g, "").replace(/^57/, "");
+  return local.length === 10 ? `${local.slice(0, 3)} ${local.slice(3, 6)} ${local.slice(6)}` : local;
+};
+// WhatsApp: el de --whatsapp si lo pasas; si no, el de ../.env
 function leerWhatsapp() {
+  if (wpConsola !== undefined) {
+    if (formatearWhatsapp(wpConsola).replace(/\D/g, "").length !== 10) {
+      console.error(`El WhatsApp "${wpConsola}" no parece un celular colombiano de 10 dígitos (ej: 3001234567 o +57 300 123 4567).`);
+      process.exit(1);
+    }
+    const wp = formatearWhatsapp(wpConsola);
+    console.log(`WhatsApp personalizado para esta corrida: ${wp}`);
+    return wp;
+  }
   const f = path.join(RAIZ, ".env");
   if (!fs.existsSync(f)) return "";
   const linea = fs.readFileSync(f, "utf8").split("\n").find((l) => l.trim().startsWith("PUBLIC_WHATSAPP_NUMBER="));
-  const local = (linea?.split("=")[1] || "").replace(/\D/g, "").replace(/^57/, "");
-  return local.length === 10 ? `${local.slice(0, 3)} ${local.slice(3, 6)} ${local.slice(6)}` : local;
+  return formatearWhatsapp(linea?.split("=")[1] || "");
 }
 const WHATSAPP = leerWhatsapp();
 
@@ -173,9 +208,9 @@ function textoPublicacion(p) {
 }
 
 // ---------- main ----------
-const ids = process.argv.slice(2).map((s) => s.trim()).filter(Boolean).map((s) => (s.startsWith("vc-") ? s : `vc-${s}`));
+const ids = argsIds.map((s) => s.trim()).filter(Boolean).map((s) => (s.startsWith("vc-") ? s : `vc-${s}`));
 if (!ids.length) {
-  console.error("Uso: npm run marketplace -- vc-2638 [vc-2340 ...]");
+  console.error("Uso: npm run marketplace -- vc-2638 [vc-2340 ...] [--whatsapp 3001234567]");
   process.exit(1);
 }
 

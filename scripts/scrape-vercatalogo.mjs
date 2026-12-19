@@ -12,6 +12,12 @@
  *   3. node scripts/import-excel.mjs          -> lee el Excel y crea/actualiza
  *      los productos del sitio en src/content/products/
  *
+ * Nota (19-12-2026): un producto que el proveedor ya no tiene en su
+ * catalogo se marca aca con en_proveedor=false Y TAMBIEN publicar=false
+ * (unica excepcion a que "publicar" es 100% tuyo, ver mergeRow) - asi se
+ * despublica solo con el siguiente import-excel.mjs, sin depender de que
+ * notes la columna en_proveedor a simple vista.
+ *
  * Uso:
  *   node scripts/scrape-vercatalogo.mjs                 -> trae TODO: nombre,
  *      precio mayorista, categoria, descripcion real y TODAS las fotos de
@@ -362,11 +368,20 @@ async function main() {
     else created++;
   }
 
-  // productos que ya no aparecen en el catalogo del proveedor: si se borran
+  // Productos que ya no aparecen en el catalogo del proveedor: se marcan
+  // en_proveedor=false Y ADEMAS publicar=false. Lo segundo es la unica
+  // excepcion a la regla de que "publicar" es 100% tuyo y nunca se toca
+  // solo (ver mergeRow) - Stiven pidio explicitamente que un producto que
+  // ya no esta en el proveedor se despublique derecho, sin depender de
+  // que alguien note la columna en_proveedor (que es mas para diagnostico
+  // interno). Si el producto vuelve a aparecer en una corrida futura,
+  // mergeRow() lo trata como nuevo otra vez y no reescribe "publicar" (lo
+  // normal es que toque volver a marcarlo publicar=TRUE a mano si se
+  // quiere republicar).
   let goneCount = 0;
   for (const [codigo, row] of existingRows) {
     if (!seenCodes.has(codigo)) {
-      newRows.push({ ...row, en_proveedor: false });
+      newRows.push({ ...row, en_proveedor: false, publicar: false });
       goneCount++;
     }
   }

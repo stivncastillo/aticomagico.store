@@ -1,0 +1,19 @@
+{
+  "name": "Toldillo Plegable",
+  "price": 45000,
+  "salePrice": null,
+  "discountPercentage": null,
+  "category": "Hogar",
+  "description": "Toldillo plegable con base a los laterales, medida de 1.80x1.35x80cm",
+  "featured": false,
+  "weeklyDeal": true,
+  "inStock": true,
+  "isNew": true,
+  "imageAlt": "Toldillo Plegable",
+  "image": "https://vercatalogo101.nyc3.digitaloceanspaces.com/images/variedadestvcali/197d09048cb-variedadestvcali-hydyy7id03l-89xhvzx3q3n.png",
+  "images": [
+    "https://vercatalogo101.nyc3.digitaloceanspaces.com/images/variedadestvcali/197d09048cb-variedadestvcali-hydyy7id03l-89xhvzx3q3n.png",
+    "https://vercatalogo101.nyc3.digitaloceanspaces.com/images/variedadestvcali/197d0904193-variedadestvcali-hydyy7id03l-gyprdoejol.png",
+    "https://vercatalogo101.nyc3.digitaloceanspaces.com/images/variedadestvcali/197d0904577-variedadestvcali-hydyy7id03l-bx6vbtqs2be.png"
+  ]
+}
