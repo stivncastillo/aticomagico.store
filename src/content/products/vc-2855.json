@@ -1,8 +1,8 @@
 {
   "name": "Maleta Gato Tkb01",
-  "price": 52000,
-  "salePrice": null,
-  "discountPercentage": null,
+  "price": 68000,
+  "salePrice": 52000,
+  "discountPercentage": 24,
   "category": "Mascota",
   "description": "Morral Mochila Maleta Transparente Para Perro O Gato",
   "featured": false,

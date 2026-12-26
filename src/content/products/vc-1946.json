@@ -1,8 +1,8 @@
 {
   "name": "Maleta Mascota Ta",
   "price": 68000,
-  "salePrice": null,
-  "discountPercentage": null,
+  "salePrice": 60000,
+  "discountPercentage": 12,
   "category": "Mascota",
   "description": "Maleta mascota, medida de 25x40x25cm",
   "featured": false,

@@ -1,8 +1,8 @@
 {
   "name": "Maleta Mascota Tm",
   "price": 68000,
-  "salePrice": null,
-  "discountPercentage": null,
+  "salePrice": 60000,
+  "discountPercentage": 12,
   "category": "Mascota",
   "description": "Maleta para mascota, medida de 40x30cm",
   "featured": false,
