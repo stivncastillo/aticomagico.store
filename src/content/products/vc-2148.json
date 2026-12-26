@@ -1,8 +1,8 @@
 {
   "name": "Colchon Inflable H9040",
   "price": 240000,
-  "salePrice": null,
-  "discountPercentage": null,
+  "salePrice": 210000,
+  "discountPercentage": 13,
   "category": "Hogar",
   "description": "Colchón inflable dúo con bomba integrada\nMedidas: 198x150x40cm",
   "featured": false,
