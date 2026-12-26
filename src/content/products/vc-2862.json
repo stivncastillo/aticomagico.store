@@ -1,0 +1,18 @@
+{
+  "name": "Vaso Batidor",
+  "price": 40000,
+  "salePrice": null,
+  "discountPercentage": null,
+  "category": "Cocina",
+  "description": "Vaso electrico batidor, estilo taza mug, recargable, capacidad de 380ml",
+  "featured": false,
+  "weeklyDeal": false,
+  "inStock": true,
+  "isNew": true,
+  "imageAlt": "Vaso Batidor",
+  "image": "https://firebasestorage.googleapis.com/v0/b/mi-catalogo-1f031.appspot.com/o/variedades_tv_cali-912e0fhejw5-3ky434ne8t.png?alt=media&token=24abc143-ea33-4d17-9f27-b87df8d7da7f",
+  "images": [
+    "https://firebasestorage.googleapis.com/v0/b/mi-catalogo-1f031.appspot.com/o/variedades_tv_cali-912e0fhejw5-3ky434ne8t.png?alt=media&token=24abc143-ea33-4d17-9f27-b87df8d7da7f",
+    "https://firebasestorage.googleapis.com/v0/b/mi-catalogo-1f031.appspot.com/o/variedades_tv_cali-912e0fhejw5-i8m691k8emb.png?alt=media&token=c7df57fd-3a4c-4d92-a2bd-d8948b16614f"
+  ]
+}

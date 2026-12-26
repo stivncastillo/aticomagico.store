@@ -1,8 +1,8 @@
 {
   "name": "Pijama De Carro",
   "price": 70000,
-  "salePrice": null,
-  "discountPercentage": null,
+  "salePrice": 62000,
+  "discountPercentage": 12,
   "category": "Herramienta",
   "description": "Protege tu vehículo del sol, la lluvia, el polvo y la suciedad con esta práctica cubierta exterior.\n☀️ Ayuda a proteger contra los rayos del sol.\n🌧️ Material ligero e impermeable.\n❄️ Protección contra el polvo y la nieve.\n🔒 Elásticos para un mejor ajuste.\n🚘 Ideal para proteger tu vehículo cuando está estacionado.\n\nMedidas: 430 × 175 × 150 cm.",
   "featured": false,
@@ -12,6 +12,7 @@
   "imageAlt": "Pijama De Carro",
   "image": "https://vercatalogo101.nyc3.digitaloceanspaces.com/images/variedadestvcali/1a2099536b7-variedadestvcali-9ki6yblj5ke-xs1ex909z5p.webp",
   "images": [
+    "https://vercatalogo101.nyc3.digitaloceanspaces.com/images/variedadestvcali/1a2099536b7-variedadestvcali-9ki6yblj5ke-xs1ex909z5p.webp",
     "https://vercatalogo101.nyc3.digitaloceanspaces.com/images/variedadestvcali/1a2099535e0-variedadestvcali-9ki6yblj5ke-uzr59msl0r8.webp",
     "https://vercatalogo101.nyc3.digitaloceanspaces.com/images/variedadestvcali/1a2099535b1-variedadestvcali-9ki6yblj5ke-yllm56ionxs.webp",
     "https://vercatalogo101.nyc3.digitaloceanspaces.com/images/variedadestvcali/1a2099536b7-variedadestvcali-9ki6yblj5ke-xs1ex909z5p.webp"

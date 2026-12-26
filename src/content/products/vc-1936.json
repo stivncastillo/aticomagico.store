@@ -1,8 +1,8 @@
 {
   "name": "Lampara Led Para Uñas",
   "price": 129000,
-  "salePrice": null,
-  "discountPercentage": null,
+  "salePrice": 110000,
+  "discountPercentage": 15,
   "category": "Belleza",
   "description": "SKU: LYX803\nLampara led en curva para arreglar uñas, lectura, arreglo de skincare, medida 70x34cm, con base para colocar sobre superficie plana *NO TIENE GARANTIA*\n10 unidades por caja",
   "featured": false,
